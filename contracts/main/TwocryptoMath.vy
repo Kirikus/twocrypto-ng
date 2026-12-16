@@ -385,20 +385,22 @@ def calculate_F(A: uint256, gamma: uint256, X: uint256[N_COINS], D: uint256) -> 
     return f
 
 # === Method constants (instead of enum/flag) ===
-Method_ORIGINAL:   public(constant(uint256)) = 0
-Method_SUM:        public(constant(uint256)) = 1
-Method_A:          public(constant(uint256)) = 2
-Method_B:          public(constant(uint256)) = 3
-Method_C_OLD:          public(constant(uint256)) = 4
-Method_C1:         public(constant(uint256)) = 5
-Method_C:          public(constant(uint256)) = 6
+Method_ORIGINAL: public(constant(uint256)) = 0
+Method_SUM: public(constant(uint256)) = 1
+Method_A: public(constant(uint256)) = 2
+Method_B: public(constant(uint256)) = 3
+Method_C_OLD: public(constant(uint256)) = 4
+Method_C: public(constant(uint256)) = 35
+Method_C1: public(constant(uint256)) = 36
 Method_S_ANCHORED: public(constant(uint256)) = 7
 Method_P_ANCHORED: public(constant(uint256)) = 8
 Method_S_ANCHORED_EXACT: public(constant(uint256)) = 9
 Method_P_ANCHORED_EXACT: public(constant(uint256)) = 10
 Method_S_ANCHORED_MIXED: public(constant(uint256)) = 11
-Method_MINE:       public(constant(uint256)) = 12
-Method_K0:         public(constant(uint256)) = 13
+Method_MINE: public(constant(uint256)) = 12
+
+Method_K0: public(constant(uint256)) = 13
+
 Method_PADE: public(constant(uint256)) = 14
 Method_QUADRATIC: public(constant(uint256)) = 15
 Method_ARITHMETIC_EXPANSION: public(constant(uint256)) = 16
@@ -416,6 +418,22 @@ Method_RATIONAL_NEWTON: public(constant(uint256)) = 27
 Method_TANGENT_LINEAR: public(constant(uint256)) = 28
 Method_TANGENT_QUADRATIC: public(constant(uint256)) = 29
 Method_TANGENT_REFINED: public(constant(uint256)) = 30
+Method_FULL_CUBIC_QUADRATIC: public(constant(uint256)) = 31
+Method_FULL_CUBIC_CORRECTED: public(constant(uint256)) = 32
+Method_FULL_CUBIC_POSITIVE: public(constant(uint256)) = 33
+Method_FULL_CUBIC_DAMPED: public(constant(uint256)) = 34
+Method_CARDANO_CEIL: public(constant(uint256)) = 35
+Method_CARDANO_REARRANGED: public(constant(uint256)) = 36
+Method_PADE_21: public(constant(uint256)) = 37
+Method_PADE_12: public(constant(uint256)) = 38
+Method_PADE_22: public(constant(uint256)) = 39
+Method_PADE_SAFE_22_B: public(constant(uint256)) = 40
+Method_PADE_SAFE_22: public(constant(uint256)) = 41
+Method_PADE_SAFE_22_3B: public(constant(uint256)) = 42
+Method_PADE_SAFE_22_3B_C: public(constant(uint256)) = 43
+Method_PADE_TWO_POINT: public(constant(uint256)) = 44
+Method_PADE_TWO_POINT_HALLEY: public(constant(uint256)) = 45
+Method_PADE_TWO_POINT_CORRECTED: public(constant(uint256)) = 46
 
 struct Result:
     D: uint256
@@ -454,52 +472,63 @@ def newton_D(ANN: uint256, gamma: uint256, x_unsorted: uint256[N_COINS], K0_prev
     ret_obj: Result = Result(D=0, steps=0, D0=0, Ds=[])
     if method == Method_ORIGINAL:
         D = N_COINS * isqrt(unsafe_mul(x[0], x[1]))
+
     if method == Method_SUM:
         D = S
+
     if method == Method_A:
         D = (N_COINS * 10**18 + gamma // 2) * isqrt(unsafe_mul(x[0], x[1])) // 10**18
+
     if method == Method_B:
         D = (N_COINS * 10**18 + gamma * 5 // 4) * isqrt(unsafe_mul(x[0], x[1])) // 10**18
-    if method == Method_C:
-        P = unsafe_mul(x[0], x[1])
-        sqrtP = isqrt(P)
-        # D = 2 sqrt(P) (2AS - 2Asqrt(P) + sqrt(P)) / (AS + sqrt(P))
-        D = (ANN // 2 * S + sqrtP * c.A_MULTIPLIER - ANN // 2 * sqrtP) * 2 * sqrtP // (ANN // 4 * S + sqrtP * c.A_MULTIPLIER)
+
     if method == Method_C_OLD:
         P = unsafe_mul(x[0], x[1])
         sqrtP = isqrt(P)
-        #D = (4 * P**1.5 + 4 * A * P**0.5 * S**2 - 2 * P * (S + 2 * A * S)) / (A * S**2)
-        D = (4 * P // S * sqrtP * c.A_MULTIPLIER + ANN * sqrtP * S - P * (2 * c.A_MULTIPLIER + ANN)) // (ANN * S  // 4)
+        D = (4 * P // S * sqrtP * c.A_MULTIPLIER + ANN * sqrtP * S - P * (2 * c.A_MULTIPLIER + ANN)) // (ANN * S // 4)
+
+    if method == Method_C:
+        P = unsafe_mul(x[0], x[1])
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP * (2 * ANN * (S - sqrtP) + 4 * c.A_MULTIPLIER * sqrtP) // (ANN * S + 4 * c.A_MULTIPLIER * sqrtP)
+
     if method == Method_C1:
         P = unsafe_mul(x[0], x[1])
         sqrtP = isqrt(P)
-        # D = 2 * (A * S + sqrt(P)) / (2*A + 1)
-        D = 2 * (ANN * S // 4 + sqrtP * c.A_MULTIPLIER) // (ANN // 2 + c.A_MULTIPLIER)
+        D = (ANN * S + 4 * c.A_MULTIPLIER * sqrtP) // (ANN + 2 * c.A_MULTIPLIER)
+
     if method == Method_S_ANCHORED:
         P = unsafe_mul(x[0], x[1])
-        delta_div_S: uint256 = (S - 4 * P // S)
+        delta_div_S: uint256 = S - 4 * P // S
         D = S - 2 * delta_div_S * delta_div_S // S * 10**18 // gamma * c.A_MULTIPLIER // ANN
-    if method == Method_S_ANCHORED_EXACT:
-        P = unsafe_mul(x[0], x[1])
-        delta_div_S: uint256 = (S - 4 * P // S)
-        D = S - delta_div_S * c.A_MULTIPLIER // (2 * c.A_MULTIPLIER + ANN)
-    if method == Method_S_ANCHORED_MIXED:
-        P = unsafe_mul(x[0], x[1])
-        delta_div_S: uint256 = (S - 4 * P // S)
-        D = S - delta_div_S * c.A_MULTIPLIER // (2 * c.A_MULTIPLIER + ANN) - 2 * delta_div_S * delta_div_S // S * 10**18 // gamma * c.A_MULTIPLIER // ANN
+
     if method == Method_P_ANCHORED:
         P = unsafe_mul(x[0], x[1])
         sqrtP = isqrt(P)
-        D = N_COINS * sqrtP + (S * S  - 4 * P) // 4 // sqrtP
+        D = N_COINS * sqrtP + (S * S - 4 * P) // 4 // sqrtP
+
+    if method == Method_S_ANCHORED_EXACT:
+        P = unsafe_mul(x[0], x[1])
+        delta_div_S: uint256 = S - 4 * P // S
+        D = S - delta_div_S * c.A_MULTIPLIER // (2 * c.A_MULTIPLIER + ANN)
+
     if method == Method_P_ANCHORED_EXACT:
         P = unsafe_mul(x[0], x[1])
         sqrtP = isqrt(P)
-        D = N_COINS * sqrtP + (S * S  - 4 * P) // sqrtP * ANN // 8 // (ANN // 2 + c.A_MULTIPLIER)
+        D = N_COINS * sqrtP + (S * S - 4 * P) // sqrtP * ANN // 8 // (ANN // 2 + c.A_MULTIPLIER)
+
+    if method == Method_S_ANCHORED_MIXED:
+        P = unsafe_mul(x[0], x[1])
+        delta_div_S: uint256 = S - 4 * P // S
+        D = S - delta_div_S * c.A_MULTIPLIER // (2 * c.A_MULTIPLIER + ANN) - 2 * delta_div_S * delta_div_S // S * 10**18 // gamma * c.A_MULTIPLIER // ANN
+
     if method == Method_MINE:
         P = unsafe_mul(x[0], x[1])
         D = 4 * P // S + S // 4
+
     if method == Method_K0:
         D = isqrt(unsafe_mul(unsafe_div(unsafe_mul(unsafe_mul(4, x[0]), x[1]), K0_prev), 10**18))
+
     if method == Method_PADE:
         P = x[0] * x[1]
         sqrtP = isqrt(P)
@@ -854,6 +883,401 @@ def newton_D(ANN: uint256, gamma: uint256, x_unsorted: uint256[N_COINS], K0_prev
             fp_g += 2 * gamma * wg * hg // 10**18 + lam_g
             vg = (vg * fp_g + kg + lam_g * 10**18 - lam_g * vg - wg * hg * hg) // fp_g
             D = 2 * sqrtP * vg // 10**18
+
+    if method == Method_FULL_CUBIC_QUADRATIC:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            qg: uint256 = (kg + lam_g * gamma // 3 + 2 * gamma**3 // 27) // 2
+            neg_g: bool = 3 * lam_g < 2 * gamma * gamma
+            pc_g: uint256 = (max(3 * lam_g, 2 * gamma * gamma) - min(3 * lam_g, 2 * gamma * gamma)) // 18
+            shift_g: uint256 = 0
+            # Scale both terms by 2**(6*shift_g) before adding.
+            for js_g: uint256 in range(8):
+                if (qg >> (3 * shift_g)) < 2**126 and (pc_g >> (2 * shift_g)) < 2**84:
+                    break
+                shift_g += 4
+            qs_g: uint256 = qg >> (3 * shift_g)
+            cube_g: uint256 = ((pc_g * pc_g) >> (6 * shift_g)) * pc_g
+            disc_g: uint256 = qs_g * qs_g
+            if neg_g:
+                disc_g -= min(disc_g, cube_g)
+            else:
+                disc_g += cube_g
+            rad_g: uint256 = qg + (isqrt(disc_g) << (3 * shift_g))
+            root_g: uint256 = self._cbrt(rad_g) // 10**12
+            if root_g > rad_g // (root_g * root_g):
+                root_g -= 1
+            zg: uint256 = root_g
+            if neg_g:
+                zg += pc_g // root_g
+            else:
+                zg -= min(zg, pc_g // root_g)
+            zg -= min(zg, 2 * gamma // 3)
+            zg += zg * zg // (4 * 10**18)
+            D += sqrtP * zg // 10**18
+
+    if method == Method_FULL_CUBIC_CORRECTED:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            qg: uint256 = (kg + lam_g * gamma // 3 + 2 * gamma**3 // 27) // 2
+            neg_g: bool = 3 * lam_g < 2 * gamma * gamma
+            pc_g: uint256 = (max(3 * lam_g, 2 * gamma * gamma) - min(3 * lam_g, 2 * gamma * gamma)) // 18
+            shift_g: uint256 = 0
+            # Scale both terms by 2**(6*shift_g) before adding.
+            for js_g: uint256 in range(8):
+                if (qg >> (3 * shift_g)) < 2**126 and (pc_g >> (2 * shift_g)) < 2**84:
+                    break
+                shift_g += 4
+            qs_g: uint256 = qg >> (3 * shift_g)
+            cube_g: uint256 = ((pc_g * pc_g) >> (6 * shift_g)) * pc_g
+            disc_g: uint256 = qs_g * qs_g
+            if neg_g:
+                disc_g -= min(disc_g, cube_g)
+            else:
+                disc_g += cube_g
+            rad_g: uint256 = qg + (isqrt(disc_g) << (3 * shift_g))
+            root_g: uint256 = self._cbrt(rad_g) // 10**12
+            if root_g > rad_g // (root_g * root_g):
+                root_g -= 1
+            zg: uint256 = root_g
+            if neg_g:
+                zg += pc_g // root_g
+            else:
+                zg -= min(zg, pc_g // root_g)
+            zg -= min(zg, 2 * gamma // 3)
+            w2: uint256 = zg * zg
+            g2: uint256 = gamma * gamma
+            den: uint256 = 3 * w2 + 4 * gamma * zg + g2 + lam_g // 2
+            scale: uint256 = 3 * w2 // (4 * 10**18)
+            if w2 >= g2:
+                zg += scale * (w2 - g2) // den
+            else:
+                zg -= scale * (g2 - w2) // den
+            D += sqrtP * zg // 10**18
+
+    if method == Method_FULL_CUBIC_POSITIVE:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            qg: uint256 = (kg + lam_g * gamma // 3 + 2 * gamma**3 // 27) // 2
+            neg_g: bool = 3 * lam_g < 2 * gamma * gamma
+            pc_g: uint256 = (max(3 * lam_g, 2 * gamma * gamma) - min(3 * lam_g, 2 * gamma * gamma)) // 18
+            shift_g: uint256 = 0
+            # Scale both terms by 2**(6*shift_g) before adding.
+            for js_g: uint256 in range(8):
+                if (qg >> (3 * shift_g)) < 2**126 and (pc_g >> (2 * shift_g)) < 2**84:
+                    break
+                shift_g += 4
+            qs_g: uint256 = qg >> (3 * shift_g)
+            cube_g: uint256 = ((pc_g * pc_g) >> (6 * shift_g)) * pc_g
+            disc_g: uint256 = qs_g * qs_g
+            if neg_g:
+                disc_g -= min(disc_g, cube_g)
+            else:
+                disc_g += cube_g
+            rad_g: uint256 = qg + (isqrt(disc_g) << (3 * shift_g))
+            root_g: uint256 = self._cbrt(rad_g) // 10**12
+            if root_g > rad_g // (root_g * root_g):
+                root_g -= 1
+            zg: uint256 = root_g
+            if neg_g:
+                zg += pc_g // root_g
+            else:
+                zg -= min(zg, pc_g // root_g)
+            zg -= min(zg, 2 * gamma // 3)
+            w2: uint256 = zg * zg
+            g2: uint256 = gamma * gamma
+            den: uint256 = 3 * w2 + 4 * gamma * zg + g2 + lam_g // 2
+            scale: uint256 = 3 * w2 // (4 * 10**18)
+            zg += scale * w2 // den
+            D += sqrtP * zg // 10**18
+
+    if method == Method_FULL_CUBIC_DAMPED:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            qg: uint256 = (kg + lam_g * gamma // 3 + 2 * gamma**3 // 27) // 2
+            neg_g: bool = 3 * lam_g < 2 * gamma * gamma
+            pc_g: uint256 = (max(3 * lam_g, 2 * gamma * gamma) - min(3 * lam_g, 2 * gamma * gamma)) // 18
+            shift_g: uint256 = 0
+            # Scale both terms by 2**(6*shift_g) before adding.
+            for js_g: uint256 in range(8):
+                if (qg >> (3 * shift_g)) < 2**126 and (pc_g >> (2 * shift_g)) < 2**84:
+                    break
+                shift_g += 4
+            qs_g: uint256 = qg >> (3 * shift_g)
+            cube_g: uint256 = ((pc_g * pc_g) >> (6 * shift_g)) * pc_g
+            disc_g: uint256 = qs_g * qs_g
+            if neg_g:
+                disc_g -= min(disc_g, cube_g)
+            else:
+                disc_g += cube_g
+            rad_g: uint256 = qg + (isqrt(disc_g) << (3 * shift_g))
+            root_g: uint256 = self._cbrt(rad_g) // 10**12
+            if root_g > rad_g // (root_g * root_g):
+                root_g -= 1
+            zg: uint256 = root_g
+            if neg_g:
+                zg += pc_g // root_g
+            else:
+                zg -= min(zg, pc_g // root_g)
+            zg -= min(zg, 2 * gamma // 3)
+            zg += 3 * zg * zg * zg // ((12 * zg + 16 * gamma) * 10**18 + 3 * lam_g)
+            D += sqrtP * zg // 10**18
+
+    if method == Method_CARDANO_CEIL:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            qg: uint256 = kg // 2
+            pc_g: uint256 = lam_g // 6
+            shift_g: uint256 = 0
+            # Scale both terms by 2**(6*shift_g) before adding.
+            for js_g: uint256 in range(8):
+                if (qg >> (3 * shift_g)) < 2**126 and (pc_g >> (2 * shift_g)) < 2**84:
+                    break
+                shift_g += 4
+            qs_g: uint256 = qg >> (3 * shift_g)
+            cube_g: uint256 = ((pc_g * pc_g) >> (6 * shift_g)) * pc_g
+            disc_g: uint256 = qs_g * qs_g
+            disc_g += cube_g
+            rad_g: uint256 = qg + (isqrt(disc_g) << (3 * shift_g))
+            root_g: uint256 = self._cbrt(rad_g) // 10**12
+            if root_g > rad_g // (root_g * root_g):
+                root_g -= 1
+            zg: uint256 = root_g
+            zg -= min(zg, (pc_g + root_g - 1) // root_g)
+            D += sqrtP * zg // 10**18
+
+    if method == Method_CARDANO_REARRANGED:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            qg: uint256 = kg // 2
+            pc_g: uint256 = lam_g // 6
+            shift_g: uint256 = 0
+            # Scale both terms by 2**(6*shift_g) before adding.
+            for js_g: uint256 in range(8):
+                if (qg >> (3 * shift_g)) < 2**126 and (pc_g >> (2 * shift_g)) < 2**84:
+                    break
+                shift_g += 4
+            qs_g: uint256 = qg >> (3 * shift_g)
+            cube_g: uint256 = ((pc_g * pc_g) >> (6 * shift_g)) * pc_g
+            disc_g: uint256 = qs_g * qs_g
+            disc_g += cube_g
+            rad_g: uint256 = qg + (isqrt(disc_g) << (3 * shift_g))
+            root_g: uint256 = self._cbrt(rad_g) // 10**12
+            if root_g > rad_g // (root_g * root_g):
+                root_g -= 1
+            zg: uint256 = root_g
+            zg -= min(zg, pc_g // root_g)
+            zg = 2 * kg // (lam_g + 2 * zg * zg)
+            D += sqrtP * zg // 10**18
+
+    if method == Method_PADE_21:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        span_g: uint256 = (S - D) * ANN // (ANN + 2 * c.A_MULTIPLIER)
+        xg: uint256 = span_g * 10**18 // D
+        # h = B X, j = (C/B) X, both scaled by 10**18.
+        hx_g: uint256 = xg * (8 * 10**18 + 3 * gamma) * c.A_MULTIPLIER // gamma // (ANN + 2 * c.A_MULTIPLIER)
+        jx_g: uint256 = xg * (8 * 10**36 + gamma * gamma) // (gamma * (8 * 10**18 + 3 * gamma))
+        hp: int256 = convert(hx_g, int256)
+        jp: int256 = convert(jx_g, int256)
+        num_p: int256 = 10**18 + hp - jp
+        den_p: int256 = num_p + hp
+        # Zero denominator or negative final D reverts. No fallback.
+        D = convert(convert(D, int256) + convert(span_g, int256) * num_p // den_p, uint256)
+
+    if method == Method_PADE_12:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        span_g: uint256 = (S - D) * ANN // (ANN + 2 * c.A_MULTIPLIER)
+        xg: uint256 = span_g * 10**18 // D
+        # h = B X, j = (C/B) X, both scaled by 10**18.
+        hx_g: uint256 = xg * (8 * 10**18 + 3 * gamma) * c.A_MULTIPLIER // gamma // (ANN + 2 * c.A_MULTIPLIER)
+        jx_g: uint256 = xg * (8 * 10**36 + gamma * gamma) // (gamma * (8 * 10**18 + 3 * gamma))
+        hp: int256 = convert(hx_g, int256)
+        jp: int256 = convert(jx_g, int256)
+        num_p: int256 = 10**18
+        den_p: int256 = 10**18 + hp + hp * (jp - hp) // 10**18
+        # Zero denominator or negative final D reverts. No fallback.
+        D = convert(convert(D, int256) + convert(span_g, int256) * num_p // den_p, uint256)
+
+    if method == Method_PADE_22:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        span_g: uint256 = (S - D) * ANN // (ANN + 2 * c.A_MULTIPLIER)
+        xg: uint256 = span_g * 10**18 // D
+        # h = B X, j = (C/B) X, both scaled by 10**18.
+        hx_g: uint256 = xg * (8 * 10**18 + 3 * gamma) * c.A_MULTIPLIER // gamma // (ANN + 2 * c.A_MULTIPLIER)
+        jx_g: uint256 = xg * (8 * 10**36 + gamma * gamma) // (gamma * (8 * 10**18 + 3 * gamma))
+        hp: int256 = convert(hx_g, int256)
+        jp: int256 = convert(jx_g, int256)
+        if xg > 0:
+            # Clear (h - j) from numerator and denominator to avoid forming Q.
+            gap_p: int256 = hp - jp
+            eabs_p: int256 = convert(xg * xg * (12 * 10**18 - 2 * gamma) // (gamma * (8 * 10**18 + 3 * gamma)), int256)
+            num_p: int256 = gap_p + hp * (2 * hp - 3 * jp) // 10**18 - eabs_p
+            den_p: int256 = num_p + hp * (num_p - gap_p * gap_p // 10**18) // 10**18
+            # Zero denominator or negative final D reverts. No fallback.
+            D = convert(convert(D, int256) + convert(span_g, int256) * num_p // den_p, uint256)
+
+    if method == Method_PADE_SAFE_22_B:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        span_g: uint256 = (S - D) * ANN // (ANN + 2 * c.A_MULTIPLIER)
+        xg: uint256 = span_g * 10**18 // D
+        # h = B X, j = (C/B) X, both scaled by 10**18.
+        hx_g: uint256 = xg * (8 * 10**18 + 3 * gamma) * c.A_MULTIPLIER // gamma // (ANN + 2 * c.A_MULTIPLIER)
+        jx_g: uint256 = xg * (8 * 10**36 + gamma * gamma) // (gamma * (8 * 10**18 + 3 * gamma))
+        num_p: uint256 = 10**18 + hx_g
+        den_p: uint256 = num_p + hx_g + hx_g * (jx_g) // 10**18
+        D += span_g * num_p // den_p
+
+    if method == Method_PADE_SAFE_22:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        span_g: uint256 = (S - D) * ANN // (ANN + 2 * c.A_MULTIPLIER)
+        xg: uint256 = span_g * 10**18 // D
+        # h = B X, j = (C/B) X, both scaled by 10**18.
+        hx_g: uint256 = xg * (8 * 10**18 + 3 * gamma) * c.A_MULTIPLIER // gamma // (ANN + 2 * c.A_MULTIPLIER)
+        jx_g: uint256 = xg * (8 * 10**36 + gamma * gamma) // (gamma * (8 * 10**18 + 3 * gamma))
+        num_p: uint256 = 10**18 + 2 * hx_g
+        den_p: uint256 = num_p + hx_g + hx_g * (hx_g + jx_g) // 10**18
+        D += span_g * num_p // den_p
+
+    if method == Method_PADE_SAFE_22_3B:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        span_g: uint256 = (S - D) * ANN // (ANN + 2 * c.A_MULTIPLIER)
+        xg: uint256 = span_g * 10**18 // D
+        # h = B X, j = (C/B) X, both scaled by 10**18.
+        hx_g: uint256 = xg * (8 * 10**18 + 3 * gamma) * c.A_MULTIPLIER // gamma // (ANN + 2 * c.A_MULTIPLIER)
+        jx_g: uint256 = xg * (8 * 10**36 + gamma * gamma) // (gamma * (8 * 10**18 + 3 * gamma))
+        num_p: uint256 = 10**18 + 3 * hx_g
+        den_p: uint256 = num_p + hx_g + hx_g * (2 * hx_g + jx_g) // 10**18
+        D += span_g * num_p // den_p
+
+    if method == Method_PADE_SAFE_22_3B_C:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        span_g: uint256 = (S - D) * ANN // (ANN + 2 * c.A_MULTIPLIER)
+        xg: uint256 = span_g * 10**18 // D
+        # h = B X, j = (C/B) X, both scaled by 10**18.
+        hx_g: uint256 = xg * (8 * 10**18 + 3 * gamma) * c.A_MULTIPLIER // gamma // (ANN + 2 * c.A_MULTIPLIER)
+        jx_g: uint256 = xg * (8 * 10**36 + gamma * gamma) // (gamma * (8 * 10**18 + 3 * gamma))
+        num_p: uint256 = 10**18 + 3 * hx_g + jx_g
+        den_p: uint256 = num_p + hx_g + hx_g * (2 * hx_g + 2 * jx_g) // 10**18
+        D += span_g * num_p // den_p
+
+    if method == Method_PADE_TWO_POINT:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            bg: uint256 = gamma * gamma + lam_g // 2
+            v: uint256 = self._cbrt(kg) // 10**12
+            if v > kg // (v * v):
+                v -= 1
+            m: uint256 = 2 * gamma * bg // (3 * bg + 4 * gamma * gamma)
+            p: uint256 = 2 * (bg - m * gamma) // 3
+            zg: uint256 = kg // (bg + kg * (v + m + 2 * gamma // 3) // (v * v + m * v + p))
+            D += sqrtP * zg // 10**18
+
+    if method == Method_PADE_TWO_POINT_HALLEY:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            bg: uint256 = gamma * gamma + lam_g // 2
+            v: uint256 = self._cbrt(kg) // 10**12
+            if v > kg // (v * v):
+                v -= 1
+            m: uint256 = 2 * gamma * bg // (3 * bg + 4 * gamma * gamma)
+            p: uint256 = 2 * (bg - m * gamma) // 3
+            zg: uint256 = kg // (bg + kg * (v + m + 2 * gamma // 3) // (v * v + m * v + p))
+            left: uint256 = zg * (zg * zg + 2 * gamma * zg + bg)
+            fp: uint256 = 3 * zg * zg + 4 * gamma * zg + bg
+            if left > kg:
+                diff_g: uint256 = left - kg
+                zg -= diff_g // (fp - diff_g * (3 * zg + 2 * gamma) // fp)
+            else:
+                diff_g: uint256 = kg - left
+                zg += diff_g // (fp + diff_g * (3 * zg + 2 * gamma) // fp)
+            D += sqrtP * zg // 10**18
+
+    if method == Method_PADE_TWO_POINT_CORRECTED:
+        P = x[0] * x[1]
+        sqrtP = isqrt(P)
+        D = 2 * sqrtP
+        lam_g: uint256 = ANN * gamma * gamma // c.A_MULTIPLIER
+        prod_g: uint256 = (S - D) * lam_g
+        kg: uint256 = prod_g // D * 10**18 + prod_g % D * 10**18 // D
+        if kg > 0:
+            bg: uint256 = gamma * gamma + lam_g // 2
+            v: uint256 = self._cbrt(kg) // 10**12
+            if v > kg // (v * v):
+                v -= 1
+            m: uint256 = 2 * gamma * bg // (3 * bg + 4 * gamma * gamma)
+            p: uint256 = 2 * (bg - m * gamma) // 3
+            zg: uint256 = kg // (bg + kg * (v + m + 2 * gamma // 3) // (v * v + m * v + p))
+            left: uint256 = zg * (zg * zg + 2 * gamma * zg + bg)
+            fp: uint256 = 3 * zg * zg + 4 * gamma * zg + bg
+            if left > kg:
+                diff_g: uint256 = left - kg
+                zg -= diff_g // (fp - diff_g * (3 * zg + 2 * gamma) // fp)
+            else:
+                diff_g: uint256 = kg - left
+                zg += diff_g // (fp + diff_g * (3 * zg + 2 * gamma) // fp)
+            w2: uint256 = zg * zg
+            g2: uint256 = gamma * gamma
+            den: uint256 = 3 * w2 + 4 * gamma * zg + bg
+            scale: uint256 = 3 * w2 // (4 * 10**18)
+            if w2 >= g2:
+                zg += scale * (w2 - g2) // den
+            else:
+                zg -= scale * (g2 - w2) // den
+            D += sqrtP * zg // 10**18
 
     ret_obj.D0 = D
 
