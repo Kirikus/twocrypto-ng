@@ -12,7 +12,7 @@ import boa
 import os
 
 # TODO move this to deployers.py
-MATH_DEPLOYER = boa.load_partial("contracts/main/TwocryptoMath.vy")
+MATH_DEPLOYER = boa.load_partial("contracts/main/TwocryptoMathOld.vy")
 VIEW_DEPLOYER = boa.load_partial("contracts/main/TwocryptoView.vy")
 FACTORY_DEPLOYER = boa.load_partial("contracts/main/TwocryptoFactory.vy")
 POOL_DEPLOYER = boa.load_partial("contracts/main/Twocrypto.vy")

@@ -91,6 +91,8 @@ class Results:
     def __str__(self):
         return f"{self.gas},{self.guess},{self.result},{self.steps}"
 
+assert(int(maths_optimized_array[0].Method_ORIGINAL()) == 0)
+
 @pytest.mark.parametrize(
     "_tmp", range(N_CASES)
 )
@@ -102,7 +104,7 @@ class Results:
     gamma=st.integers(min_value=MIN_GAMMA, max_value=MAX_GAMMA)
 )
 @settings(max_examples=MAX_SAMPLES, deadline=None)
-def test_newton_D(math_optimized, math_unoptimized, A, x, yx, perm, gamma, _tmp):
+def test_newton_D(maths_optimized_array, math_unoptimized, A, x, yx, perm, gamma, _tmp):
     i, j = list(permutations(range(2)))[perm]
     X = [x, x * yx // 10 ** 18]
     X = [X[i], X[j]]
@@ -120,7 +122,7 @@ def test_newton_D(math_optimized, math_unoptimized, A, x, yx, perm, gamma, _tmp)
             pytest.buf.clear()
 
     try:
-        result_contract_obj = math_optimized.newton_D(A, gamma, X, 0, int(math_optimized.Method_ORIGINAL()), True)
+        result_contract_obj = maths_optimized_array[0].newton_D(A, gamma, X, 0, 0, True)
         result_contract = result_contract_obj.D
     except:
         pytest.bad_cases += 1
@@ -130,7 +132,7 @@ def test_newton_D(math_optimized, math_unoptimized, A, x, yx, perm, gamma, _tmp)
     results = {
         "ORIGINAL": Results(
             guess=result_contract_obj.D0,
-            gas=math_optimized._computation.get_gas_used(),
+            gas=maths_optimized_array[0]._computation.get_gas_used(),
             result=result_contract_obj.D,
             steps=result_contract_obj.steps
         )
@@ -139,21 +141,23 @@ def test_newton_D(math_optimized, math_unoptimized, A, x, yx, perm, gamma, _tmp)
     for _method in METHODS[1:]:
     #for _method in METHODS:
         method = f"Method_{_method}"
+        id = int(getattr(maths_optimized_array[0], method)())
+        selected_contract = maths_optimized_array[id]
         guess = None
         result = None
         gas = None
         steps = None
         try:
-            guess = math_optimized.newton_D(A, gamma, X, 0, int(getattr(math_optimized, method)()), False).D0
-            math_optimized._computation.get_gas_used()
+            guess = selected_contract.newton_D(A, gamma, X, 0, id, False).D0
+            selected_contract._computation.get_gas_used()
         except:
             results[_method] = Results(guess=None, gas=None, result=None, steps=None)
             continue
             #return
         try:
-            result_obj = math_optimized.newton_D(A, gamma, X, 0, getattr(math_optimized,method)(), True)
+            result_obj = selected_contract.newton_D(A, gamma, X, 0, id, True)
             result = result_obj.D
-            gas = math_optimized._computation.get_gas_used()
+            gas = selected_contract._computation.get_gas_used()
             steps = result_obj.steps
         except:
             result = gas = steps = None
@@ -162,8 +166,8 @@ def test_newton_D(math_optimized, math_unoptimized, A, x, yx, perm, gamma, _tmp)
         results[_method] = Results(guess=guess, gas=gas, result=result, steps=steps)
 
     #method = "Method_S_ANCHORED"
-    #guess = math_optimized.newton_D(A, gamma, X, 0, int(getattr(math_optimized, method)()), False).D0
-    #result_obj = math_optimized.newton_D(A, gamma, X, 0, getattr(math_optimized,method)(), True)
+    #guess = selected_contract.newton_D(A, gamma, X, 0, int(getattr(selected_contract, method)()), False).D0
+    #result_obj = selected_contract.newton_D(A, gamma, X, 0, getattr(selected_contract,method)(), True)
 
     line = ",".join(map(str, [A, gamma, X[0], X[1], yx, perm, *[results[m] for m in METHODS]]))
 
