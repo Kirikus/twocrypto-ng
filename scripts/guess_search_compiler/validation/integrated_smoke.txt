@@ -1,0 +1,17 @@
+Vyper 0.4.1 + Titanoboa 0.2.6: original split baseline from supplied
+TwocryptoMath.vy.in, generated initialization inserted by ordinary .vy backend.
+Original Newton loop and all post-initialization code preserved verbatim.
+Test-only constants and unused math._wad_exp stub (original imports not supplied).
+Inputs: ANN=40000, gamma=10^15, x=[10^21,10^20], K0_prev=0.
+Compared full Result for calculate=False and calculate=True to the corresponding
+manual split contract. Both modes matched for each:
+ORIGINAL
+SUM
+C1
+DOMINANT
+MATCHED
+RATIONAL_NEWTON
+TANGENT_REFINED
+FULL_CUBIC_EXACT
+PADE_TWO_POINT_HALLEY
+No gas comparison; actual project import environment not exercised.

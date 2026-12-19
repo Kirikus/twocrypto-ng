@@ -1,0 +1,2875 @@
+[
+  {
+    "name": "normalized_lower_none_identity_none",
+    "legacy": "ORIGINAL",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "normalized_lower_none_identity_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "normalized_lower_none_identity_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "normalized_upper_none_identity_none",
+    "legacy": "SUM",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "normalized_upper_none_identity_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "normalized_upper_none_identity_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "cleared_lower_none_identity_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 11,
+    "failures": [
+      {
+        "sample": 11,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1100000000000000000000, D=632455532033675866398, gs_r=316227766016837933199>",
+        "ir_expected": null
+      }
+    ]
+  },
+  {
+    "name": "cleared_lower_none_identity_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "cleared_upper_none_identity_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "cleared_upper_none_identity_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_linear_none",
+    "legacy": "C1",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_linear_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_linear_none",
+    "legacy": "DOMINANT",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_inverse_none",
+    "legacy": "NU",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_dominant_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_linear_none",
+    "legacy": "MATCHED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_linear_none",
+    "legacy": "MATCHED_CORRECTED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_matched_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_linear_none",
+    "legacy": "RATIONAL_CUBIC",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_linear_newton",
+    "legacy": "TANGENT_LINEAR",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_quadratic_newton",
+    "legacy": "TANGENT_QUADRATIC",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_quadratic_none",
+    "legacy": "RATIONAL_NEWTON",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_quadratic_newton",
+    "legacy": "TANGENT_REFINED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_rational_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_linear_none",
+    "legacy": "PADE_TWO_POINT",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_linear_none",
+    "legacy": "PADE_TWO_POINT_HALLEY",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_linear_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_dominant_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_matched_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_rational_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_linear_none",
+    "legacy": "CARDANO",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_linear_none",
+    "legacy": "FULL_CUBIC_LINEAR",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_inverse_none",
+    "legacy": "FULL_CUBIC_EXACT",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_quadratic_none",
+    "legacy": "FULL_CUBIC_QUADRATIC",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_corrected_none",
+    "legacy": "FULL_CUBIC_CORRECTED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_corrected_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_corrected_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_positive_none",
+    "legacy": "FULL_CUBIC_POSITIVE",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_positive_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_positive_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_damped_none",
+    "legacy": "FULL_CUBIC_DAMPED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_damped_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_none_damped_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_corrected_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_corrected_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_corrected_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_positive_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_positive_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_positive_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_damped_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_damped_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_newton_damped_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_linear_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_linear_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_inverse_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_inverse_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_inverse_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_quadratic_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_quadratic_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_quadratic_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_corrected_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_corrected_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_corrected_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_positive_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_positive_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_positive_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_damped_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_damped_newton",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_halley_damped_halley",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_term_none_linear_none",
+    "legacy": null,
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_ceil_none_linear_none",
+    "legacy": "CARDANO_CEIL",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "reduced_cubic_cardano_rearranged_none_linear_none",
+    "legacy": "CARDANO_REARRANGED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_cardano_modified_none_linear_none",
+    "legacy": "CARDANO_MODIFIED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "full_cubic_two_point_halley_corrected_none",
+    "legacy": "PADE_TWO_POINT_CORRECTED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_a",
+    "legacy": "A",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_b",
+    "legacy": "B",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_c_old",
+    "legacy": "C_OLD",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_c",
+    "legacy": "C",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_s_anchored",
+    "legacy": "S_ANCHORED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 6,
+    "failures": [
+      {
+        "sample": 2,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000000000000, D=1000100000000000000, gs_p=100000000000000000000000000000000, gs_gap=999700039996000400>",
+        "ir_expected": null
+      },
+      {
+        "sample": 4,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000000000000000000000000000, D=1000100000000000000000000000000000, gs_p=100000000000000000000000000000000000000000000000000000000000000, gs_gap=99970003",
+        "ir_expected": null
+      },
+      {
+        "sample": 5,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000000000000000000000000000, D=1000100000000000000000000000000000, gs_p=100000000000000000000000000000000000000000000000000000000000000, gs_gap=99970003",
+        "ir_expected": null
+      },
+      {
+        "sample": 7,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=500000000000000000, S=10100000000000000000000000, D=10100000000000000000000000, gs_p=1000000000000000000000000000000000000000000000000, gs_gap=9703960396039603960396040>",
+        "ir_expected": null
+      },
+      {
+        "sample": 8,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000, D=1000100000, gs_p=100000000000000, gs_gap=999700040>",
+        "ir_expected": null
+      },
+      {
+        "sample": 11,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1100000000000000000000, D=1100000000000000000000, gs_p=100000000000000000000000000000000000000000, gs_gap=736363636363636363637>",
+        "ir_expected": null
+      }
+    ]
+  },
+  {
+    "name": "legacy_p_anchored",
+    "legacy": "P_ANCHORED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_s_anchored_exact",
+    "legacy": "S_ANCHORED_EXACT",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_p_anchored_exact",
+    "legacy": "P_ANCHORED_EXACT",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_s_anchored_mixed",
+    "legacy": "S_ANCHORED_MIXED",
+    "compiled": true,
+    "samples": 12,
+    "ok": 6,
+    "failures": [
+      {
+        "sample": 2,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000000000000, D=510050960786274314, gs_p=100000000000000000000000000000000, gs_gap=999700039996000400>",
+        "ir_expected": null
+      },
+      {
+        "sample": 4,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000000000000000000000000000, D=510050960786274313745096078627432, gs_p=100000000000000000000000000000000000000000000000000000000000000, gs_gap=999700039",
+        "ir_expected": null
+      },
+      {
+        "sample": 5,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000000000000000000000000000, D=999850199890055971914052972513844, gs_p=100000000000000000000000000000000000000000000000000000000000000, gs_gap=999700039",
+        "ir_expected": null
+      },
+      {
+        "sample": 7,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=500000000000000000, S=10100000000000000000000000, D=10075860795034727353332349, gs_p=1000000000000000000000000000000000000000000000000, gs_gap=9703960396039603960396040>",
+        "ir_expected": null
+      },
+      {
+        "sample": 8,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1000100000, D=954659090, gs_p=100000000000000, gs_gap=999700040>",
+        "ir_expected": null
+      },
+      {
+        "sample": 11,
+        "kind": "revert",
+        "detail": " <locals: K0_prev=1000000000000000000, S=1100000000000000000000, D=977272727272727272728, gs_p=100000000000000000000000000000000000000000, gs_gap=736363636363636363637>",
+        "ir_expected": null
+      }
+    ]
+  },
+  {
+    "name": "legacy_mine",
+    "legacy": "MINE",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_k0",
+    "legacy": "K0",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade",
+    "legacy": "PADE",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_quadratic",
+    "legacy": "QUADRATIC",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_arithmetic_expansion",
+    "legacy": "ARITHMETIC_EXPANSION",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_asymptotic",
+    "legacy": "ASYMPTOTIC",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade_21",
+    "legacy": "PADE_21",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade_12",
+    "legacy": "PADE_12",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade_22",
+    "legacy": "PADE_22",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade_safe_22_b",
+    "legacy": "PADE_SAFE_22_B",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade_safe_22",
+    "legacy": "PADE_SAFE_22",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade_safe_22_3b",
+    "legacy": "PADE_SAFE_22_3B",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  },
+  {
+    "name": "legacy_pade_safe_22_3b_c",
+    "legacy": "PADE_SAFE_22_3B_C",
+    "compiled": true,
+    "samples": 12,
+    "ok": 12,
+    "failures": []
+  }
+]

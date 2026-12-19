@@ -10,6 +10,7 @@ dependencies = [
     "vyper==0.4.1",
     "titanoboa", # Keep this as a placeholder in the dependencies array
     "snekmate==0.1.1",
+    "sympy>=1.12,<2",
 ]
 
 [tool.uv.sources]
@@ -33,3 +34,6 @@ dev-dependencies = [
 
 [tool.ruff]
 line-length = 100
+
+[project.scripts]
+guess-search = "scripts.guess_search.cli:main"
