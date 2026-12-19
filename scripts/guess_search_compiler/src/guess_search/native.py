@@ -481,14 +481,22 @@ def local_pade(p, method):
     let = p.let
     let("gs_span", "(S - D) * ANN // (ANN + 2 * M)", "uint256")
     let("gs_xg", "gs_span * U // D", "uint256")
-    let(
-        "gs_h",
-        "convert(gs_xg * (8 * U + 3 * gamma) * M // gamma // (ANN + 2 * M), int256)",
-    )
-    let(
-        "gs_j",
-        "convert(gs_xg * (8 * U * U + gamma * gamma) // (gamma * (8 * U + 3 * gamma)), int256)",
-    )
+    h = "gs_xg * (8 * U + 3 * gamma) * M // gamma // (ANN + 2 * M)"
+    jexpr = "gs_xg * (8 * U * U + gamma * gamma) // (gamma * (8 * U + 3 * gamma))"
+    if method.startswith("PADE_SAFE_"):
+        n, j = {"PADE_SAFE_22_B": (1, 0), "PADE_SAFE_22": (2, 0),
+                "PADE_SAFE_22_3B": (3, 0), "PADE_SAFE_22_3B_C": (3, 1)}[method]
+        def linear(a, b):
+            return " + ".join(name if k == 1 else f"{k} * {name}"
+                              for k, name in ((a, "gs_h"), (b, "gs_j")) if k)
+        let("gs_h", h, "uint256")
+        let("gs_j", jexpr, "uint256")
+        let("gs_num", "U + " + linear(n, j), "uint256")
+        let("gs_den", f"gs_num + gs_h + gs_h * ({linear(n-1, j+1)}) // U", "uint256")
+        p.set("D", "D + gs_span * gs_num // gs_den")
+        return
+    let("gs_h", f"convert({h}, int256)")
+    let("gs_j", f"convert({jexpr}, int256)")
     if method == "PADE_21":
         let("gs_num", "convert(U, int256) + gs_h - gs_j")
         let("gs_den", "gs_num + gs_h")
@@ -511,14 +519,7 @@ def local_pade(p, method):
         p.when("gs_xg > 0", r.statements)
         return
     else:
-        n, j = {
-            "PADE_SAFE_22_B": (1, 0),
-            "PADE_SAFE_22": (2, 0),
-            "PADE_SAFE_22_3B": (3, 0),
-            "PADE_SAFE_22_3B_C": (3, 1),
-        }[method]
-        let("gs_num", f"convert(U, int256) + {n} * gs_h + {j} * gs_j")
-        let("gs_den", f"gs_num + gs_h + gs_h * ({n - 1} * gs_h + {j + 1} * gs_j) // U")
+        raise ValueError(method)
     p.set(
         "D",
         "convert(convert(D, int256) + convert(gs_span, int256) * gs_num // gs_den, uint256)",

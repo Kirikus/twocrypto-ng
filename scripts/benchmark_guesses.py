@@ -5,6 +5,7 @@ import itertools
 import json
 from pathlib import Path
 from statistics import mean
+from benchmark_bounds import read_bounds, grid
 
 from generate_manual_collection import render
 from generate_newton_collection import generate
@@ -12,24 +13,44 @@ from generate_newton_collection import generate
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ['PADE_TWO_POINT_CORRECTED', 'PADE_TWO_POINT_HALLEY', 'MATCHED_CORRECTED', 'FULL_CUBIC_CORRECTED', 'ORIGINAL', 'QUADRATIC']
 
-def cases(replay=None):
+def cases(replay=None, bounds=None, matched18=False):
     if replay:
         with replay.open(newline='') as f:
             for r in csv.DictReader(f):
                 x, y = int(r['x']), int(r['y'])
                 yield int(r['A']), int(r['gamma']), [x,y]
     else:
-        for a,g,r in itertools.product((400,126491,40000000),(10**10,22360679774998,5*10**16),(1001,10000,99900)):
+        a_values, g_values = ((126491,40000000),(10**10,22360679774998,5*10**16)) if matched18 else grid(bounds)
+        for a,g,r in itertools.product(a_values,g_values,(1001,10000,99900)):
             yield a,g,[10**21,10**21*r//1000]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--contracts',type=Path,default=ROOT/'contracts/main')
+    p.add_argument('--constants',type=Path,help="Path to constants.vy; defaults to the contract directory/constants.vy")
     p.add_argument('--methods',nargs='+',default=DEFAULT)
     p.add_argument('--all',action='store_true')
     p.add_argument('--replay',type=Path)
     p.add_argument('--output',type=Path,default=Path('guess-microbenchmark.csv'))
+    p.add_argument('--matched18', action='store_true', help='Original grid without ANN=400')
     args=p.parse_args()
+    if args.replay and (args.matched18 or args.replay.resolve()==args.output.resolve()):
+        p.error("Use a separate output for replay and omit --matched18")
+    constants = args.contracts / "constants.vy"
+    if args.constants is not None and args.constants.resolve() != constants.resolve():
+        p.error("--constants must identify the constants.vy imported by the contracts (in --contracts)")
+    try:
+        bounds = read_bounds(constants)
+    except (OSError, ValueError, SyntaxError, ArithmeticError) as exc:
+        p.error(f"Cannot read {constants}: {exc}")
+    print(f"Parameter bounds from {constants}: {bounds}")
+    inputs = list(cases(args.replay, bounds, args.matched18))
+    invalid = [row for row in inputs if not (bounds["MIN_A"] <= row[0] <= bounds["MAX_A"] and bounds["MIN_GAMMA"] <= row[1] <= bounds["MAX_GAMMA"])]
+    if invalid:
+        p.error(f"{len(invalid)} input rows violate contract A/gamma bounds; first: {invalid[0]}")
+    if not inputs:
+        p.error("empty input set")
+    print(f"Benchmark inputs: {len(inputs)}")
     import boa
     from boa.contracts.base_evm_contract import BoaError
     methods=json.loads((ROOT/'scripts/collection_methods.json').read_text())
@@ -47,8 +68,8 @@ def main():
         except BoaError as e:
             return None,None,str(e)
         return int(obj.D0),int(c._computation.get_gas_used()),''
-    inputs=list(cases(args.replay))
     mismatch=0
+    unmeasured=0
     with args.output.open('w',newline='') as f:
         w=csv.writer(f); w.writerow(['method','A','gamma','x','y','old_guess','new_guess','old_gas','new_gas','delta','old_error','new_error'])
         for m in selected:
@@ -64,7 +85,11 @@ def main():
             mismatch+=bad
             if pairs:
                 o,n=map(mean,zip(*pairs)); print(f'{m}: {len(pairs)} paired, {bad} mismatches, {both_failed} both failed; {o:.1f} -> {n:.1f} gas ({(n/o-1)*100:+.2f}%)')
-            else: print(f'{m}: no paired successes, {bad} mismatches, {both_failed} both failed')
+                deltas=[b-a for a,b in pairs]
+                print(f"  min/max gas change: {min(deltas):+d}/{max(deltas):+d}, slower rows: {sum(d>0 for d in deltas)}")
+            else:
+                unmeasured+=1
+                print(f'{m}: no paired successes, {bad} mismatches, {both_failed} both failed')
             f.flush()
-    if mismatch: raise SystemExit(1)
+    if mismatch or unmeasured: raise SystemExit(1)
 if __name__=='__main__': main()

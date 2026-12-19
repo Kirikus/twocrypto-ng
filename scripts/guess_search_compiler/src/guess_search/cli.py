@@ -9,6 +9,7 @@ import subprocess
 import sys
 from .native import specs, build, LEGACY_IDS
 from .codegen import render
+from .integrated import render_integrated
 
 
 def generate(args):
@@ -49,7 +50,12 @@ def generate(args):
                     s.name + ".vy"
                 )
                 path.parent.mkdir(exist_ok=True)
-                path.write_text(render(p, target, base), encoding="utf-8")
+                if target == "integrated" and getattr(args, "opt2", False):
+                    code = render_integrated(s, base)
+                    entry["integer_policy"] = "opt2_host_with_generic_fallback"
+                else:
+                    code = render(p, target, base)
+                path.write_text(code, encoding="utf-8")
                 entry["targets"][target] = {
                     "file": str(path.relative_to(out)),
                     "status": "generated",
@@ -100,6 +106,7 @@ def main():
         choices=["normalized", "cleared", "full_cubic", "reduced_cubic", "legacy"],
     )
     p.add_argument("--limit", type=int)
+    p.add_argument("--opt2", action="store_true", help="Optimize integrated sources for the guarded research host")
     p.add_argument("--legacy-only", action="store_true")
     p.add_argument("--method")
     p.add_argument(

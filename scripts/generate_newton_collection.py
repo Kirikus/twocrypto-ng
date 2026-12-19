@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "guess_search_compiler" / "src"))
 
 from guess_search.native import build, specs
-from guess_search.codegen import render
+from guess_search.integrated import render_integrated
 
 
 def digest(data):
@@ -41,7 +41,7 @@ def generate(base, out):
     entries = []
     for method in methods:
         spec = by_method[method]
-        source = render(build(spec), target="integrated", base=base_text)
+        source = render_integrated(spec, base_text)
         path = f"TwocryptoMath_generated_{method}.vy"
         data = source.encode("utf-8")
         sources.append((path, data))
@@ -51,7 +51,7 @@ def generate(base, out):
         })
     out.mkdir(parents=True, exist_ok=True)
     manifest = {
-        "schema": 1, "compiler": "guess-search 0.2.0 + exact-helper-opt1",
+        "schema": 1, "compiler": "guess-search 0.2.0 + unsigned-opt2",
         "base": str(base.resolve()), "base_sha256": digest(base_bytes),
         "methods": entries,
     }
