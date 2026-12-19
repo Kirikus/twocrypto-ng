@@ -51,7 +51,7 @@ def generate(base, out):
         })
     out.mkdir(parents=True, exist_ok=True)
     manifest = {
-        "schema": 1, "compiler": "guess-search 0.2.0",
+        "schema": 1, "compiler": "guess-search 0.2.0 + exact-helper-opt1",
         "base": str(base.resolve()), "base_sha256": digest(base_bytes),
         "methods": entries,
     }
