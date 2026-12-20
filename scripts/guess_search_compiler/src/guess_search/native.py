@@ -21,6 +21,7 @@ class Spec:
     reconstruction: str = "identity"
     refinement: str = "none"
     legacy: str | None = None
+    final_equation: str | None = None
 
 
 # Mapping is to the current contract registry, not the old paper IDs.
@@ -146,6 +147,10 @@ def specs():
     ]:
         name = f"full_cubic_{seed}_{aux}_{rec}_none"
         yield Spec(name, "full_cubic", seed, aux, rec, "none", LEGACY[name])
+    yield from legacy_specs()
+
+
+def legacy_specs():
     # These are additional mathematical families, not aliases to the cubic.
     for method in (
         "A",
@@ -355,7 +360,7 @@ def build_raw(spec: Spec) -> Program:
     p = Program()
     if spec.equation == "legacy":
         return legacy_program(spec.seed)
-    if spec.name == "normalized_upper_none_identity_none":
+    if spec.name in ("normalized_upper_none_identity_none", "cleared_upper_none_identity_none"):
         p.set("D", "S")
         return p
     p.let("gs_r", "isqrt(x[0] * x[1])", "uint256")
@@ -388,7 +393,7 @@ def build_raw(spec: Spec) -> Program:
             spec.refinement,
             quadratic_v=spec.seed == "rational",
         )
-        invariant_step(r, spec.refinement, "normalized")
+        invariant_step(r, spec.refinement, spec.final_equation or "normalized")
         q.when("gs_k > 0", r.statements)
         q.helpers.update(r.helpers)
     else:
@@ -439,9 +444,9 @@ def legacy_program(method: str) -> Program:
     elif method == "MINE":
         p.set("D", "4 * gs_p // S + S // 4")
     elif method == "K0":
-        p.when(
-            "K0_prev > 0", [Set("D", "isqrt(4 * gs_p // K0_prev * U)")], [Set("D", "0")]
-        )
+        # The previous-state formula uses EVM DIV (zero on zero) and
+        # modular scaling. A checked scale can revert at large balances.
+        p.set("D", "isqrt(unsafe_mul(unsafe_div(unsafe_mul(4, gs_p), K0_prev), U))")
     elif method in ("PADE", "QUADRATIC"):
         let("gs_delta", "(S - D) * U // D", "uint256")
         let("gs_ag", "U + 2 * M * U // ANN", "uint256")

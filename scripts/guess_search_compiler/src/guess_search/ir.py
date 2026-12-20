@@ -158,6 +158,8 @@ class Program:
             "int256": "int256",
             "M": 10000,
             "isqrt": isqrt,
+            "unsafe_div": lambda x, y: x // y if y else 0,
+            "unsafe_mul": lambda x, y: (x * y) % (1 << 256),
             "convert": convert,
             "min": min,
             "max": max,

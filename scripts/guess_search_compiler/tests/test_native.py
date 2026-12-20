@@ -105,3 +105,17 @@ def test_manual_oracle(candidates, reference):
         else:
             assert row["status"] == "exact"
             assert v.guess(*row["inputs"]) == row["manual"]
+
+
+def test_previous_state_evm_arithmetic(candidates):
+    from math import isqrt
+    spec = next(c for c in candidates.values() if c.legacy == "K0")
+    program = build(spec)
+    contract = boa.loads(render(program))
+    for x, y in [(10**21, 10**20), (10**33, 10**33), (10**33, 10**29)]:
+        for prev in (0, 1, 10**10, 10**18, 2**256 - 1):
+            args = (4000, 10**10, [x, y], prev)
+            quotient = 4 * x * y // prev if prev else 0
+            expected = isqrt((quotient * 10**18) % 2**256)
+            assert program.evaluate(*args) == expected
+            assert contract.guess(*args) == expected

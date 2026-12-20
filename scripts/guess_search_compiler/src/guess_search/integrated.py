@@ -3,7 +3,7 @@
 No legacy IDs, manual source, or per-contract snapshots are compiler inputs.
 Use the host's scaled cube root and its rounding policy. Other targets keep
 the general signed backend. Arithmetic remains checked except for the product
-of the two balances (both bounded by 10**33 after sorting and validation).
+of guarded balances and the explicitly modular previous-state formula.
 """
 from .native import build, cube_seed
 from .ir import Program
@@ -161,7 +161,8 @@ def render_integrated(spec, base):
     if not all(x in base for x in ("def _cbrt(x: uint256)", "if x[0] < x[1]:",
                                    "x[0] < 10**15 * 10**18 + 1")):
         raise ValueError("Opt2 needs the supplied guarded two-coin host and scaled _cbrt")
-    if (spec.equation in ("full_cubic", "reduced_cubic") and
+    if (spec.final_equation != "cleared" and
+            spec.equation in ("full_cubic", "reduced_cubic") and
             spec.seed in ("two_point", "rational", "matched", "dominant", "cardano",
                           "cardano_ceil", "cardano_modified", "cardano_rearranged") and
             spec.refinement in ("none", "newton") and
