@@ -61,8 +61,14 @@ def lower(s, base):
 
 def records(db, batch, rows, base, suite, args):
     existing = {s.name: s for s in paths()}
-    for s in batch:
-        src, run = lower(s, base)
+    for item in batch:
+        s, metrics = item if getattr(args, "gas_filter", False) else (item, {})
+        screened = metrics.pop("_outputs", None)
+        graph = metrics.pop("_graph", None)
+        if graph is not None:
+            src = emit(graph, base)
+        else:
+            src, run = lower(s, base)
         code = sha256(src.encode()).hexdigest()
         hit = db.execute(
             "select name,vec from sources where hash=?", (code,)
@@ -79,7 +85,7 @@ def records(db, batch, rows, base, suite, args):
                 raise ValueError("Source hash collision")
         else:
             original = None
-            outputs = [run(row) for row in rows]
+            outputs = screened if screened is not None else [run(row) for row in rows]
             vec = json.dumps(outputs, separators=(",", ":"))
             db.execute("insert into sources values(?,?,?)", (code, s.name, vec))
         key = sha256(bytes.fromhex(suite) + bytes.fromhex(digest(outputs))).hexdigest()
@@ -103,6 +109,7 @@ def records(db, batch, rows, base, suite, args):
             (args.out / filename).write_text(src, encoding="utf-8")
         yield {
             "name": s.name,
+            **metrics,
             **asdict(s),
             "residual": s.final_equation if isinstance(s, Extended) else residual(s),
             "source_hash": code,
@@ -139,11 +146,15 @@ def prior_entries(path, suite, bounds):
 def write(args, total, batch, rows, base, bounds, constants):
     out = args.out
     suite = digest(v for row in rows for v in row)
+    options = vars(args).copy()
+    if options.get("gas_filter") and not options.get("gas_audit"):
+        # Explicit input names can include discarded candidates.
+        options.pop("method", None)
     header = {
         "schema": 1,
         "bounds": bounds,
         "matching": total,
-        "options": vars(args),
+        "options": options,
         "probe_hash": suite,
     }
     if args.emit:
@@ -155,9 +166,11 @@ def write(args, total, batch, rows, base, bounds, constants):
     # A temporary disk database keeps Python memory independent of batch size.
     db = sqlite3.connect("")
     try:
-        db.executescript("""create table sources(hash text primary key,name text,vec text);
+        db.executescript(
+            """create table sources(hash text primary key,name text,vec text);
         create table vectors(hash text,name text,vec text,prior integer);
-        create index hashes on vectors(hash);""")
+        create index hashes on vectors(hash);"""
+        )
         for path in args.against:
             for old in prior_entries(path, suite, bounds):
                 if old["successes"] and not old["same_outputs_as"]:

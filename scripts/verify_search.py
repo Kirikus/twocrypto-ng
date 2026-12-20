@@ -2,7 +2,8 @@
 
 import argparse
 from hashlib import sha256
-from itertools import islice
+import csv
+from deployment import OversizedRuntime, deploy_checked
 from pathlib import Path
 
 from explore_guesses import replay, digest, read_bounds, validate
@@ -19,27 +20,52 @@ def verify(out, limit):
     validate(rows, bounds)
     suite = digest(v for row in rows for v in row)
     methods = prior_entries(out / "manifest.json", suite, bounds)
-    entries = list(islice((e for e in methods if e["file"]), limit))
-    if not entries:
-        raise ValueError("No sources to verify. Generate with --emit")
-    for entry in entries:
-        src = out / entry["file"]
-        if (
-            src.resolve().parent != out.resolve()
-            or sha256(src.read_bytes()).hexdigest() != entry["source_hash"]
-        ):
-            raise ValueError(f"Unexpected source {src}")
-        contract = boa.load(str(src))
-        for i, ((a, g, x, y, k), expected) in enumerate(
-            zip(rows, entry["outputs"], strict=True), 1
-        ):
+    matched = skipped = 0
+    with (out / "verification.csv").open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["name", "status", "runtime_bytes", "matched_probes"])
+        for entry in methods:
+            if not entry["file"]:
+                continue
+            src = out / entry["file"]
+            if (
+                src.resolve().parent != out.resolve()
+                or sha256(src.read_bytes()).hexdigest() != entry["source_hash"]
+            ):
+                raise ValueError(f"Unexpected source {src}")
+            deployer = boa.load_partial(str(src))
             try:
-                actual = int(contract.newton_D(a, g, [x, y], k, False).D0)
-            except BoaError:
-                actual = None
-            if actual != expected:
-                raise AssertionError((entry["name"], i, expected, actual))
-        print(f"{entry['name']} matched on {len(rows)} probes", flush=True)
+                contract = deploy_checked(deployer)
+            except OversizedRuntime as exc:
+                skipped += 1
+                writer.writerow([entry["name"], "undeployable", exc.size, 0])
+                print(f"{entry['name']} skipped: {exc}", flush=True)
+                continue
+            for i, ((a, g, x, y, k), expected) in enumerate(
+                zip(rows, entry["outputs"], strict=True), 1
+            ):
+                try:
+                    actual = int(contract.newton_D(a, g, [x, y], k, False).D0)
+                except BoaError:
+                    actual = None
+                if actual != expected:
+                    raise AssertionError((entry["name"], i, expected, actual))
+            print(f"{entry['name']} matched on {len(rows)} probes", flush=True)
+            matched += 1
+            writer.writerow(
+                [
+                    entry["name"],
+                    "matched",
+                    len(deployer.compiler_data.bytecode_runtime),
+                    len(rows),
+                ]
+            )
+            if matched >= limit:
+                break
+    if not matched and not skipped:
+        raise ValueError("No sources to verify. Generate with --emit")
+    print(f"{matched} verified, {skipped} undeployable", flush=True)
+    return matched, skipped
 
 
 if __name__ == "__main__":

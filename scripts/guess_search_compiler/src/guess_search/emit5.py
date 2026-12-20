@@ -1,4 +1,4 @@
-"""Emit one integrated guess. Use a packed program for long arithmetic graphs."""
+"""Emit one integrated guess. Use direct arithmetic at every graph size."""
 
 from .arithmetic import OPS
 from textwrap import indent
@@ -88,53 +88,15 @@ INPUT = {
 
 
 def program(graph):
-    # Renumber leaves first. Instructions only reference earlier entries.
-    leaves = [i for i, t in enumerate(graph.nodes) if t[0] not in OPS]
-    ops = [i for i, t in enumerate(graph.nodes) if t[0] in OPS]
-    index = {i: j for j, i in enumerate(leaves + ops)}
-    n = len(index)
-    compact = len(ops) > 150
-    name = lambda i: f"mg_v[{i}]" if compact else f"mg_v{i}"
-    lines = [f"mg_v: int256[{n}] = empty(int256[{n}])"] if compact else []
-    decl = "" if compact else ": int256"
-    for i in leaves:
-        op, a, _ = graph.nodes[i]
-        lines.append(f"{name(index[i])}{decl} = {INPUT.get(op, str(a))}")
-    instructions = bytearray()
-    for i in ops:
-        op, a, b = graph.nodes[i]
-        if compact:
-            instructions += (
-                bytes([OPS.index(op)])
-                + index[a].to_bytes(2, "big")
-                + index[b].to_bytes(2, "big")
-            )
-        else:
-            lines.append(
-                f"{name(index[i])}: int256 = "
-                + FORM[op].format(a=name(index[a]), b=name(index[b]))
-            )
-    if compact:
-        payload = "".join(f"\\x{b:02x}" for b in instructions)
-        lines.extend(
-            [
-                f'mg_prog: Bytes[{len(instructions)}] = b"{payload}"',
-                f"for mg_i: uint256 in range({len(ops)}):",
-                "    mg_inst: uint256 = convert(slice(mg_prog, 5 * mg_i, 5), uint256)",
-                "    mg_op: uint256 = mg_inst >> 32",
-                "    mg_a: int256 = mg_v[(mg_inst >> 16) & 65535]",
-                "    mg_b: int256 = mg_v[mg_inst & 65535]",
-                "    mg_y: int256 = 0",
-            ]
+    lines = []
+    for i, (op, a, b) in enumerate(graph.nodes):
+        expr = (
+            FORM[op].format(a=f"mg_v{a}", b=f"mg_v{b}")
+            if op in OPS
+            else INPUT.get(op, str(a))
         )
-        choices = [op for op in OPS if any(t[0] == op for t in graph.nodes)]
-        for j, op in enumerate(choices):
-            lines.append(
-                ("    if" if not j else "    elif") + f" mg_op == {OPS.index(op)}:"
-            )
-            lines.append("        mg_y = " + FORM[op].format(a="mg_a", b="mg_b"))
-        lines.append(f"    mg_v[mg_i + {len(leaves)}] = mg_y")
-    lines.append(f"D = mg_l * convert({name(index[graph.output])}, uint256) // 10**21")
+        lines.append(f"mg_v{i}: int256 = {expr}")
+    lines.append(f"D = mg_l * convert(mg_v{graph.output}, uint256) // 10**21")
     return (
         "    mg_l: uint256 = 2 * isqrt(x[0] * x[1])\n    D = mg_l\n    if S != mg_l:\n"
         + indent("\n".join(lines), "        ")
@@ -142,6 +104,13 @@ def program(graph):
 
 
 def emit(graph, base):
+    # Benchmark only D. Drop unrelated y solvers and calculate_F to leave
+    # room for straight-line arithmetic under the runtime bytecode limit.
+    if "def _newton_y(" in base:
+        base = (
+            base[: base.rindex("@internal", 0, base.index("def _newton_y("))]
+            + base[base.index("struct Result:") :]
+        )
     start = base.index("\n", base.index("    ret_obj: Result = Result(")) + 1
     end = base.index("    ret_obj.D0 = D", start)
     ops = {node[0] for node in graph.nodes}

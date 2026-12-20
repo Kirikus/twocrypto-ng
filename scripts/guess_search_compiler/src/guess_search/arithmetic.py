@@ -174,7 +174,7 @@ class Graph:
         ]
         return self
 
-    def evaluate(self, row):
+    def evaluate(self, row, events=None):
         ann, g, x, y, k = row
         L = 2 * isqrt(x * y)
         if L == x + y:
@@ -191,10 +191,20 @@ class Graph:
                 value = (
                     calc(op, v[a], v[b])
                     if op in OPS
-                    else a
-                    if op == "lit"
-                    else inputs[op]
+                    else a if op == "lit" else inputs[op]
                 )
+                if events is not None:
+                    if op == "card":
+                        disc = calc("mul", v[b], v[b]) + calc(
+                            "mul", calc("mul", v[a], v[a]), v[a]
+                        )
+                        events.append(
+                            "card_neg"
+                            if disc < 0
+                            else "card_zero" if not disc and not v[b] else "card"
+                        )
+                    elif op in ("sec", "cube") and not v[a]:
+                        events.append(op + "_zero")
                 v.append(checked(value))
             u = convert(v[self.output], "uint256")
             return convert(L * u, "uint256") // Q

@@ -225,7 +225,43 @@ def main():
     p.add_argument("--pade-max", type=int, default=3, choices=range(4))
     p.add_argument("--aux-steps", type=int, default=2, choices=range(3))
     p.add_argument("--exact-steps", type=int, default=2, choices=range(3))
+    p.add_argument(
+        "--gas-filter",
+        action="store_true",
+        help="Calibrate and filter by estimated mean total gas",
+    )
+    p.add_argument(
+        "--gas-budget", type=float, help="Default is the geometric seed reference"
+    )
+    p.add_argument(
+        "--gas-margin", type=float, default=0.05, help="Fractional budget slack"
+    )
+    p.add_argument("--gas-checks", type=int, default=3)
+    p.add_argument("--gas-seed", type=int, default=42)
+    p.add_argument(
+        "--gas-tolerance",
+        type=float,
+        default=0.05,
+        help="Max relative error per validation mean",
+    )
+    p.add_argument(
+        "--gas-audit",
+        action="store_true",
+        help="Record rejected paths as well as survivors",
+    )
     args = p.parse_args()
+    import math
+
+    if args.gas_filter and args.opt4:
+        p.error("Use --gas-filter with the indexed CLI. It includes the Opt4 recipes.")
+    if (
+        args.gas_checks < 1
+        or not (0 <= args.gas_tolerance < 1 and 0 <= args.gas_margin < 1)
+        or (args.gas_budget is not None and not 0 < args.gas_budget < math.inf)
+    ):
+        p.error("Invalid gas settings")
+    if (args.gas_budget is not None or args.gas_audit) and not args.gas_filter:
+        p.error("Add --gas-filter to enable gas screening")
     if args.breakdown and (args.method or args.opt4):
         p.error("--breakdown uses the indexed catalogue without --method or --opt4")
     if args.breakdown and not (args.list_paths or args.limit or args.all):
@@ -263,6 +299,10 @@ def main():
             raise ValueError("Choose an empty --out directory")
         out.mkdir(parents=True, exist_ok=True)
         if not args.opt4:
+            if args.gas_filter:
+                from filter6 import start
+
+                batch, rows = start(args, batch, rows, base, b)
             return search5.write(args, total, batch, rows, base, b, constants)
         entries = list(
             explore(
