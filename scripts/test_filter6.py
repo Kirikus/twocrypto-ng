@@ -131,7 +131,8 @@ def test_rejected_names_not_saved(tmp_path, monkeypatch):
         gas_audit=False,
         method=[LOW.name, rejected.name],
         gas_budget=28000,
-        gas_margin=0,
+        gas_k=1,
+        gas_weight=0.8,
         gas_checks=3,
         gas_seed=42,
         gas_tolerance=0.05,
@@ -154,3 +155,95 @@ def test_rejected_names_not_saved(tmp_path, monkeypatch):
         assert rejected.name not in path.name
         if path.is_file():
             assert rejected.name not in path.read_text()
+
+
+@pytest.mark.parametrize(
+    "weight,expected,limit",
+    [(0, [99, 90, 80, 80], 105), (0.8, [80, 80], 85), (1, [80, 80], 80)],
+)
+def test_weighted_pruning(tmp_path, monkeypatch, weight, expected, limit):
+    import csv
+    import filter6
+    from types import SimpleNamespace
+
+    opts = SimpleNamespace(
+        out=tmp_path,
+        gas_k=1.05,
+        gas_weight=weight,
+        gas_budget=100,
+        gas_audit=True,
+        gas_seed=42,
+        gas_checks=3,
+        gas_tolerance=0.05,
+        replay=True,
+    )
+    specs = [CAT.at(i) for i in range(5)]
+    costs = dict(zip([s.name for s in specs], [99, 90, 80, 80, 101]))
+    monkeypatch.setattr(filter6, "calibrate", lambda *args: C)
+    for batch in [specs, list(reversed(specs))]:
+        thresholds = []
+
+        def fake_screen(spec, rows, base, c, current):
+            thresholds.append(current)
+            score = costs[spec.name]
+            if score > current or score == 101:
+                return "partial", 1, None, None
+            return (
+                "keep",
+                len(rows),
+                score,
+                dict(total_gas=score, guess_gas=score - 10, avg_iterations=1),
+            )
+
+        monkeypatch.setattr(filter6, "screen", fake_screen)
+        stream, _ = filter6.start(opts, batch, ROWS, BASE, {})
+        found = [m["total_gas"] for _, m in stream]
+        assert sorted(found) == sorted(expected)
+        assert thresholds == sorted(thresholds, reverse=True)
+        assert thresholds[0] == 105
+        if batch == specs:
+            assert thresholds[1:4] == pytest.approx(
+                [(1 - weight) * 105 + weight * x for x in (99, 90, 80)]
+            )
+        report = json.loads((tmp_path / "filter.json").read_text())
+        assert report["best_gas"] == 80 and report["limit"] == pytest.approx(limit)
+        assert report["evaluated"] == 5 and report["decisions"]["keep"] == len(expected)
+        with (tmp_path / "decisions.csv").open() as f:
+            audit = list(csv.DictReader(f))
+        assert len(audit) == len(set(row["name"] for row in audit)) == 5
+
+
+def test_earlier_winner_removed_before_export(tmp_path, monkeypatch):
+    import filter6
+    from types import SimpleNamespace
+    from search5 import write
+    from explore_guesses import read_bounds
+
+    opts = SimpleNamespace(
+        out=tmp_path,
+        gas_filter=True,
+        gas_k=1.05,
+        gas_weight=0.8,
+        gas_budget=27000,
+        gas_audit=False,
+        gas_seed=42,
+        gas_checks=3,
+        gas_tolerance=0.05,
+        replay=True,
+        emit=True,
+        collapse_sampled=True,
+        against=[],
+    )
+    high = CAT.named("E1__high__none__identity__none__none")
+    const = ROOT / "benchmark_fixture/constants.vy"
+    bounds = read_bounds(const)
+    monkeypatch.setattr(filter6, "calibrate", lambda *args: C)
+    stream, rows = filter6.start(opts, [LOW, high], ROWS, BASE, bounds)
+    write(opts, 2, stream, rows, BASE, bounds, const)
+    assert json.loads((tmp_path / "filter.json").read_text())["decisions"] == dict(
+        keep=1, superseded=1
+    )
+    assert (tmp_path / (high.name + ".vy")).exists()
+    assert not (tmp_path / (LOW.name + ".vy")).exists()
+    for name in ("manifest.json", "summary.csv", "decisions.csv"):
+        assert LOW.name not in (tmp_path / name).read_text()

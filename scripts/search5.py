@@ -208,7 +208,7 @@ def write(args, total, batch, rows, base, bounds, constants):
                     db.commit()
                     f.flush()
                     manifest.flush()
-                    print(f"{count} paths processed", flush=True)
+                    print(f"{count} output records written", flush=True)
             manifest.write("\n]}\n")
         print(
             f"{count} selected, {len(rows)} probes, {identical} repeated sources, {sampled} repeated nonempty vectors (including identical sources), {failed} all-revert paths"

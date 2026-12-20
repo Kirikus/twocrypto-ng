@@ -1,6 +1,9 @@
 """One calibration per search, streaming cost screening and an optional audit trail."""
 
-import csv, json
+import csv, json, sqlite3
+from contextlib import closing
+from math import isfinite
+from guess_search.space import paths
 from collections import Counter
 from math import isqrt
 from statistics import mean
@@ -119,25 +122,48 @@ def start(args, batch, rows, base, bounds):
             + c["constant"]
             + mean(reference) * c["iteration"]
         )
-    limit = budget * (1 + args.gas_margin)
+    ceiling = budget * args.gas_k
+    if not isfinite(ceiling) or ceiling <= 0:
+        raise ValueError("Invalid starting gas limit")
+    weight = args.gas_weight
     settings = dict(
         budget=budget,
-        margin=args.gas_margin,
-        limit=limit,
+        k=args.gas_k,
+        weight=weight,
+        initial_limit=ceiling,
+        limit=ceiling,
+        best_gas=None,
+        best_name=None,
         probes=len(selected),
         excluded=excluded,
     )
 
-    def log():
-        data = json.dumps(settings, indent=2)
-        print(data, flush=True)
-        (out / "filter.json").write_text(data + "\n")
-
-    log()
-
     def stream():
         counts = Counter()
-        with (out / "decisions.csv").open("w", newline="") as f:
+
+        def report(phase):
+            settings.update(
+                phase=phase, decisions=dict(counts), evaluated=sum(counts.values())
+            )
+            temp = out / "filter.json.tmp"
+            temp.write_text(json.dumps(settings, indent=2, allow_nan=False) + "\n")
+            temp.replace(out / "filter.json")
+            print(
+                f"{phase} evaluated={settings['evaluated']} best={settings['best_gas']} "
+                f"limit={settings['limit']:.2f} decisions={dict(counts)}",
+                flush=True,
+            )
+
+        report("screening")
+        # Keep a compact temporary index so tightening cannot leave stale files
+        # or duplicate links to candidates removed later.
+        with closing(sqlite3.connect("")) as db, (out / "decisions.csv").open(
+            "w", newline=""
+        ) as f:
+            db.execute(
+                "CREATE TABLE candidates(name TEXT, gas REAL, guess REAL, steps REAL)"
+            )
+            db.execute("CREATE INDEX ranking ON candidates(gas,name)")
             w = csv.writer(f)
             w.writerow(
                 [
@@ -149,32 +175,87 @@ def start(args, batch, rows, base, bounds):
                     "mean_iterations",
                 ]
             )
+
+            def decision(name, reason, num, score, guess="", steps=""):
+                if args.gas_audit or reason == "keep":
+                    w.writerow([name, reason, num, score, guess, steps])
+
             for j, s in enumerate(batch, 1):
                 try:
-                    reason, num, score, metrics = screen(s, selected, base, c, limit)
+                    reason, num, score, metrics = screen(
+                        s, selected, base, c, settings["limit"]
+                    )
                 except OversizedRuntime:
                     reason, num, score, metrics = "undeployable", 0, None, None
                 counts[reason] += 1
-                if args.gas_audit or reason == "keep":
-                    w.writerow(
-                        [
-                            s.name,
-                            reason,
-                            num,
-                            score,
-                            *(
-                                [metrics["guess_gas"], metrics["avg_iterations"]]
-                                if metrics
-                                else ["", ""]
-                            ),
-                        ]
-                    )
-                if j % 10000 == 0:
-                    f.flush()
-                    print(j, dict(counts), flush=True)
+                guess, steps = (
+                    (metrics["guess_gas"], metrics["avg_iterations"])
+                    if metrics
+                    else ("", "")
+                )
                 if reason == "keep":
-                    yield s, metrics
-        settings["decisions"] = dict(counts)
-        log()
+                    if settings["best_gas"] is None or score < settings["best_gas"]:
+                        old = settings["limit"]
+                        settings.update(
+                            best_gas=score,
+                            best_name=s.name,
+                            limit=weighted_limit(ceiling, score, weight),
+                        )
+                        if settings["limit"] < old:
+                            params = (settings["limit"],)
+                            if args.gas_audit:
+                                for name, total, g, it in db.execute(
+                                    "SELECT * FROM candidates WHERE gas>?", params
+                                ):
+                                    decision(
+                                        name, "superseded", len(selected), total, g, it
+                                    )
+                            removed = db.execute(
+                                "DELETE FROM candidates WHERE gas>?", params
+                            ).rowcount
+                            if removed:
+                                counts["keep"] -= removed
+                                counts["superseded"] += removed
+                        report("screening")
+                    if weight:
+                        db.execute(
+                            "INSERT INTO candidates VALUES(?,?,?,?)",
+                            (s.name, score, guess, steps),
+                        )
+                    else:
+                        decision(s.name, reason, num, score, guess, steps)
+                        yield s, metrics
+                elif args.gas_audit:
+                    decision(s.name, reason, num, score, guess, steps)
+                if j % 10000 == 0:
+                    db.commit()
+                    f.flush()
+                    report("screening")
+
+            if weight:
+                report("exporting")
+                legacy_specs = {s.name: s for s in paths()}
+                for name, score, guess, steps in db.execute(
+                    "SELECT * FROM candidates ORDER BY gas,name"
+                ):
+                    s = (
+                        legacy_specs[name]
+                        if name in legacy_specs
+                        else Extended(*name.split("__"))
+                    )
+                    decision(name, "keep", len(selected), score, guess, steps)
+                    yield s, dict(
+                        total_gas=score, guess_gas=guess, avg_iterations=steps
+                    )
+        report("screened")
 
     return stream(), selected
+
+
+def weighted_limit(ceiling, best, weight):
+    """Interpolate from the original ceiling, never from the last limit."""
+    if weight == 0:
+        return ceiling
+    if weight == 1:
+        return best
+    return min(ceiling, max(best, (1 - weight) * ceiling + weight * best))

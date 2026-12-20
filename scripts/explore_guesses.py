@@ -233,8 +233,19 @@ def main():
     p.add_argument(
         "--gas-budget", type=float, help="Default is the geometric seed reference"
     )
+    scale = p.add_mutually_exclusive_group()
+    scale.add_argument(
+        "--gas-k", type=float, help="Multiplier on reference mean gas (default 1.05)"
+    )
+    scale.add_argument(
+        "--gas-margin", type=float, help="Compatibility spelling for k minus 1"
+    )
     p.add_argument(
-        "--gas-margin", type=float, default=0.05, help="Fractional budget slack"
+        "--gas-weight",
+        "--gas-w",
+        "--gas-r",
+        type=float,
+        help="Best candidate weight from 0 to 1 (default 0.8)",
     )
     p.add_argument("--gas-checks", type=int, default=3)
     p.add_argument("--gas-seed", type=int, default=42)
@@ -252,11 +263,23 @@ def main():
     args = p.parse_args()
     import math
 
+    if not args.gas_filter and any(
+        v is not None for v in (args.gas_k, args.gas_margin, args.gas_weight)
+    ):
+        p.error("Add --gas-filter to enable gas screening")
+    if args.gas_k is None:
+        args.gas_k = 1.05 if args.gas_margin is None else 1 + args.gas_margin
+    if args.gas_weight is None:
+        args.gas_weight = 0.8
     if args.gas_filter and args.opt4:
         p.error("Use --gas-filter with the indexed CLI. It includes the Opt4 recipes.")
     if (
         args.gas_checks < 1
-        or not (0 <= args.gas_tolerance < 1 and 0 <= args.gas_margin < 1)
+        or not (
+            0 <= args.gas_tolerance < 1
+            and 0 < args.gas_k < math.inf
+            and 0 <= args.gas_weight <= 1
+        )
         or (args.gas_budget is not None and not 0 < args.gas_budget < math.inf)
     ):
         p.error("Invalid gas settings")
