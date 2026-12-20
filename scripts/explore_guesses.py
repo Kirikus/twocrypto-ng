@@ -97,11 +97,16 @@ def select(args):
     return len(pool), batch
 
 
-def explore(batch, rows, base, emit=None, collapse=False):
+def explore(batch, rows, base, emit=None, collapse=False, workers=1):
     suite = digest(v for row in rows for v in row)
     exact, seen = {}, {}
-    for s in batch:
-        src = render_integrated(s, base)
+    if workers > 1:
+        from workers import generated
+
+        prepared = generated(batch, workers, rows, base, False)
+    else:
+        prepared = ((s, render_integrated(s, base), None) for s in batch)
+    for s, src, values in prepared:
         code = sha256(src.encode()).hexdigest()
         # Always compare bytes within a hash bucket. A sampled collision can
         # still be two distinct functions, even if the vectors are identical.
@@ -111,8 +116,11 @@ def explore(batch, rows, base, emit=None, collapse=False):
         if cached:
             _, original, outputs = cached
         else:
-            nodes = block(src)
-            outputs = tuple(evaluate(nodes, row) for row in rows)
+            if values is None:
+                nodes = block(src)
+                outputs = tuple(evaluate(nodes, row) for row in rows)
+            else:
+                outputs = tuple(values)
             exact[code] = (src, s.name, outputs)
             original = None
         key = sha256(bytes.fromhex(suite) + bytes.fromhex(digest(outputs))).hexdigest()
@@ -187,6 +195,16 @@ def main():
         "--limit", type=int, help="Default 12 or all explicitly named methods"
     )
     p.add_argument("--offset", type=int, default=0)
+    p.add_argument(
+        "--original-order",
+        action="store_true",
+        help="Retain Opt6.2 shuffled traversal even for complete dynamic searches",
+    )
+    p.add_argument(
+        "--no-graph-cache",
+        action="store_true",
+        help="Use independent Opt6.2 graph construction and original order",
+    )
     p.add_argument("--order", type=int, default=0, help="Candidate shuffle seed")
     data = p.add_mutually_exclusive_group()
     data.add_argument("--probes", type=int)
@@ -260,7 +278,20 @@ def main():
         action="store_true",
         help="Record rejected paths as well as survivors",
     )
+    p.add_argument(
+        "-n",
+        "--workers",
+        type=int,
+        default=1,
+        help="Number of search processes (default 1)",
+    )
     args = p.parse_args()
+    if args.workers < 1:
+        p.error("-n must be a positive integer")
+    import sys
+
+    if sys.platform == "win32" and args.workers > 61:
+        p.error("Windows process pools support up to 61 workers")
     import math
 
     if not args.gas_filter and any(
@@ -329,7 +360,12 @@ def main():
             return search5.write(args, total, batch, rows, base, b, constants)
         entries = list(
             explore(
-                batch, rows, base, out if args.emit else None, args.collapse_sampled
+                batch,
+                rows,
+                base,
+                out if args.emit else None,
+                args.collapse_sampled,
+                args.workers,
             )
         )
         suite = digest(v for row in rows for v in row)

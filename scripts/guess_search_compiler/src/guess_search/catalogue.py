@@ -237,6 +237,19 @@ class Catalogue:
                     return Path(*fields)
         raise ValueError(f"Unknown or incompatible path {name}")
 
+    def grouped(self):
+        """Iterate each filtered product exactly once, adjacent by refinement.
+        Visit historical EVM recipes last to avoid delaying the first graph.
+        """
+        for eq, axes, _ in self.groups:
+            if eq == "opt4":
+                continue
+            for seed, aux, rec, (m, e) in product(*axes):
+                yield Path(eq, seed, aux, rec, m, e)
+        for eq, axes, _ in self.groups:
+            if eq == "opt4":
+                yield from axes[0]
+
     def batch(self, offset, size, order):
         if not self.total or offset < 0 or offset >= self.total:
             raise ValueError("No paths at this offset")

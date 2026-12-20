@@ -2,6 +2,7 @@
 
 from .ir import convert, trunc, cbrt
 from math import isqrt
+from itertools import compress
 
 Q = 10**21
 
@@ -68,6 +69,8 @@ def calc(op, a, b):
 
 
 class V:
+    __slots__ = ("g", "i")
+
     def __init__(self, g, i):
         self.g, self.i = g, i
 
@@ -158,20 +161,41 @@ class Graph:
                 pass
         return self.intern((op, a, b))
 
-    def finish(self, value):
-        # Drop unused branches of symbolic construction, e.g. derivative terms.
-        used = {self.val(value).i}
-        for i in reversed(range(len(self.nodes))):
+    def fork(self, indices):
+        """Copy the unfinished interning table. Integer node tuples are immutable."""
+        child = Graph.__new__(Graph)
+        child.nodes = self.nodes.copy()
+        child.cache = self.cache.copy()
+        child.g, child.a, child.c, child.prev, child.zero, child.one = (
+            V(child, v.i)
+            for v in (self.g, self.a, self.c, self.prev, self.zero, self.one)
+        )
+        return child, tuple(V(child, i) for i in indices)
+
+    def live(self, value):
+        """Mark dependencies of this candidate only, after its last simplification."""
+        root = self.val(value).i
+        used = bytearray(root + 1)
+        used[root] = 1
+        nodes = self.nodes
+        for i in range(root, -1, -1):
+            if used[i]:
+                op, a, b = nodes[i]
+                if op in OPS:
+                    used[a] = used[b] = 1
+        return used
+
+    def finish(self, value, used=None):
+        if used is None:
+            used = self.live(value)
+        indices = [0] * len(used)
+        compact = []
+        for i in compress(range(len(used)), used):
             op, a, b = self.nodes[i]
-            if i in used and op in OPS:
-                used.update((a, b))
-        indices = {i: j for j, i in enumerate(sorted(used))}
+            indices[i] = len(compact)
+            compact.append((op, indices[a], indices[b]) if op in OPS else self.nodes[i])
         self.output = indices[self.val(value).i]
-        self.nodes = [
-            (op, indices[a], indices[b]) if op in OPS else (op, a, b)
-            for i, (op, a, b) in enumerate(self.nodes)
-            if i in used
-        ]
+        self.nodes = compact
         return self
 
     def evaluate(self, row, events=None):

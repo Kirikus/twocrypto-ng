@@ -6,10 +6,6 @@ from random import Random
 from statistics import mean
 from types import SimpleNamespace
 from hashlib import sha256
-import boa
-import vyper
-from boa.contracts.base_evm_contract import BoaError
-from vyper.compiler.utils import build_gas_estimates
 from guess_search.arithmetic import OPS, Q
 from guess_search.emit5 import HELPERS, CUBE, CARD, program
 from guess_search.catalogue import Catalogue
@@ -104,6 +100,11 @@ def adjusted(g, r, c, p):
 
 
 def calibrate(out, base, bounds, seed, checks, tolerance):
+    import boa
+    import vyper
+    from boa.contracts.base_evm_contract import BoaError
+    from vyper.compiler.utils import build_gas_estimates
+
     out.mkdir(exist_ok=True)
     boa.interpret.disable_cache()
     from importlib.metadata import version

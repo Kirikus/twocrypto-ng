@@ -4,11 +4,10 @@ import csv, json, sqlite3
 from contextlib import closing
 from math import isfinite
 from guess_search.space import paths
+from guess_search.prefix import PrefixCompiler
 from collections import Counter
 from math import isqrt
 from statistics import mean
-import boa
-from boa.contracts.base_evm_contract import BoaError
 from solver6 import solve
 from deployment import OversizedRuntime, deploy_checked
 from search5 import Extended, compile_graph, lower
@@ -16,6 +15,9 @@ from calibrate6 import HEAD, arguments, calibrate, adjusted, price
 
 
 def legacy(src, base, rows, wrapper):
+    import boa
+    from boa.contracts.base_evm_contract import BoaError
+
     # Historical recipes do not share the typed graph. Measure the actual
     # generated code instead of imposing Opt6 weights on these 1,024 cases.
     start = src.index("\n", src.index("    ret_obj: Result = Result(")) + 1
@@ -41,23 +43,30 @@ def legacy(src, base, rows, wrapper):
             yield None, 0
 
 
-def screen(s, rows, base, c, limit):
+def screen(s, rows, base, c, limit, compiler=compile_graph, trace=None):
     n = len(rows)
     floor = c["constant"] + c["iteration"]
     if isinstance(s, Extended):
-        gr = compile_graph(s)
-        p = price(gr, c)
-        cheap = p + sum(
-            min(0, c[op + "_zero"] - c[op])
-            for op, a, b in gr.nodes
-            if op in ("cube", "sec", "card")
-        )
         balanced = sum(r[2] == r[3] for r in rows)
-        minimum = floor + (cheap * (n - balanced) + balanced * c["balanced"]) / n
+        if isinstance(compiler, PrefixCompiler):
+            gr, p, minimum = compiler.priced(s, c, balanced, n, floor, limit)
+        else:
+            gr = compiler(s)
+            p = price(gr, c)
+            cheap = p + sum(
+                min(0, c[op + "_zero"] - c[op])
+                for op, a, b in gr.nodes
+                if op in ("cube", "sec", "card")
+            )
+            minimum = floor + (cheap * (n - balanced) + balanced * c["balanced"]) / n
+        if trace is not None and minimum <= limit:
+            trace.append(minimum)
         if minimum > limit:
             return "static", 0, minimum, None
         pairs = (adjusted(gr, r, c, p) for r in rows)
     else:
+        if trace is not None:
+            trace.append(None)
         src, run = lower(s, base)
         pairs = legacy(src, base, rows, c["wrapper"])
     gas = steps = 0
@@ -75,6 +84,8 @@ def screen(s, rows, base, c, limit):
         steps += result[1]
         # Remaining rows get one iteration and zero guess cost.
         score = c["constant"] + (gas + (steps + n - i) * c["iteration"]) / n
+        if trace is not None and i < n:
+            trace.append(score)
         if score > limit and i < n:
             return "partial", i, score, None
     metrics = dict(guess_gas=gas / n, avg_iterations=steps / n, total_gas=score)
@@ -126,7 +137,9 @@ def start(args, batch, rows, base, bounds):
     if not isfinite(ceiling) or ceiling <= 0:
         raise ValueError("Invalid starting gas limit")
     weight = args.gas_weight
+    workers = getattr(args, "workers", 1)
     settings = dict(
+        workers=workers,
         budget=budget,
         k=args.gas_k,
         weight=weight,
@@ -140,8 +153,23 @@ def start(args, batch, rows, base, bounds):
 
     def stream():
         counts = Counter()
+        compiler = (
+            compile_graph
+            if getattr(args, "no_graph_cache", False)
+            else PrefixCompiler()
+        )
+
+        worker_stats = {}
 
         def report(phase):
+            if workers > 1:
+                from workers import combined_stats
+
+                settings["worker_processes_seen"] = len(worker_stats)
+                if worker_stats and isinstance(compiler, PrefixCompiler):
+                    settings["graph_cache"] = combined_stats(worker_stats)
+            elif isinstance(compiler, PrefixCompiler):
+                settings["graph_cache"] = compiler.stats()
             settings.update(
                 phase=phase, decisions=dict(counts), evaluated=sum(counts.values())
             )
@@ -180,13 +208,32 @@ def start(args, batch, rows, base, bounds):
                 if args.gas_audit or reason == "keep":
                     w.writerow([name, reason, num, score, guess, steps])
 
-            for j, s in enumerate(batch, 1):
-                try:
-                    reason, num, score, metrics = screen(
-                        s, selected, base, c, settings["limit"]
-                    )
-                except OversizedRuntime:
-                    reason, num, score, metrics = "undeployable", 0, None, None
+            def serial():
+                for s in batch:
+                    try:
+                        result = screen(
+                            s, selected, base, c, settings["limit"], compiler
+                        )
+                    except OversizedRuntime:
+                        result = "undeployable", 0, None, None
+                    yield s, result
+
+            if workers > 1:
+                from workers import screened
+
+                decisions = screened(
+                    batch,
+                    workers,
+                    selected,
+                    base,
+                    isinstance(compiler, PrefixCompiler),
+                    c,
+                    settings,
+                    worker_stats,
+                )
+            else:
+                decisions = serial()
+            for j, (s, (reason, num, score, metrics)) in enumerate(decisions, 1):
                 counts[reason] += 1
                 guess, steps = (
                     (metrics["guess_gas"], metrics["avg_iterations"])

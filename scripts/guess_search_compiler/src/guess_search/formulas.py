@@ -179,6 +179,18 @@ def derivatives(G, fun, x):
     return fun(Jet([x, G.one, G.zero])).v
 
 
+def derivative_update(x, method, f, fp, h):
+    if method == "newton":
+        return x - f / fp
+    elif method == "chebyshev":
+        change = f / fp
+        return x - change - h * change**2 / fp
+    elif method == "halley":
+        return x - f / (fp - f * h / fp)
+    else:
+        raise ValueError(method)
+
+
 def iterate(G, fun, x, ops, low, high, coeff=None, prev=None):
     for method in ops:
         if method == "none":
@@ -187,9 +199,7 @@ def iterate(G, fun, x, ops, low, high, coeff=None, prev=None):
             other = (
                 prev
                 if method == "secant_prev"
-                else low
-                if method == "secant_low"
-                else high
+                else low if method == "secant_low" else high
             )
             f = fun(x)
             step = G.op("sec", f, f - fun(other)) * (x - other)
@@ -199,15 +209,7 @@ def iterate(G, fun, x, ops, low, high, coeff=None, prev=None):
             new = k / ((a * x + b) * x + d)
         else:
             f, fp, h = derivatives(G, fun, x)
-            if method == "newton":
-                new = x - f / fp
-            elif method == "chebyshev":
-                change = f / fp
-                new = x - change - h * change**2 / fp
-            elif method == "halley":
-                new = x - f / (fp - f * h / fp)
-            else:
-                raise ValueError(method)
+            new = derivative_update(x, method, f, fp, h)
         prev, x = x, new
     return x
 
@@ -354,10 +356,9 @@ def reconstruct(G, eq, x, rec, coeff):
     return u - change
 
 
-def compile_graph(s):
+def build_seed(eq, seed):
     G = Graph()
     g, a, c = G.g, G.a, G.c
-    eq, seed = s.equation, s.seed
     coeff = poly(G, eq, c) if eq in APPROX else None
     factor = G.one if eq in EXACT or eq == "A3" else g
 
@@ -384,25 +385,41 @@ def compile_graph(s):
         x = analytic(G, eq, coeff)
     else:
         x = bridge(G, seed, coeff)
+    return G, (x, low, high, *(coeff or ()))
+
+
+def auxiliary(G, values, steps):
+    x, low, high, *coeff = values
     x = iterate(
-        G, lambda r: polynomial(coeff, r), x, s.auxiliary.split("+"), low, high, coeff
+        G, lambda r: polynomial(coeff, r), x, steps.split("+"), low, high, coeff
     )
-    u = reconstruct(G, eq, x, s.reconstruction, coeff)
+    return (x, *coeff)
+
+
+def exact_step(G, u, previous, residual, method):
+    c = G.c
+    r = coordinate(residual, u, c)
+    r = iterate(
+        G,
+        lambda v: exact(G, residual, v, c),
+        r,
+        [method],
+        coordinate(residual, G.one, c),
+        coordinate(residual, c, c),
+        prev=coordinate(residual, previous, c) if previous is not None else None,
+    )
+    return recover(residual, r, c)
+
+
+def compile_graph(s):
+    """Independent per-path construction, also used as the reference for tests."""
+    G, values = build_seed(s.equation, s.seed)
+    x, *coeff = auxiliary(G, values, s.auxiliary)
+    u = reconstruct(G, s.equation, x, s.reconstruction, coeff)
     previous = None
     for residual, method in zip(
         s.final_equation.split("+"), s.refinement.split("+"), strict=True
     ):
-        if method == "none":
-            continue
-        r = coordinate(residual, u, c)
-        r = iterate(
-            G,
-            lambda v: exact(G, residual, v, c),
-            r,
-            [method],
-            coordinate(residual, G.one, c),
-            coordinate(residual, c, c),
-            prev=coordinate(residual, previous, c) if previous is not None else None,
-        )
-        previous, u = u, recover(residual, r, c)
+        if method != "none":
+            previous, u = u, exact_step(G, u, previous, residual, method)
     return G.finish(u)

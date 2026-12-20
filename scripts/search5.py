@@ -9,6 +9,7 @@ from collections import Counter
 from guess_search.catalogue import Catalogue, Path as Extended
 from guess_search.space import residual, paths
 from guess_search.formulas import compile_graph
+from guess_search.prefix import PrefixCompiler
 from guess_search.emit5 import emit
 from guess_search.integrated import render_integrated
 from guess_search.fingerprint import digest, block, evaluate
@@ -45,6 +46,18 @@ def choose(args):
             print(eq, size)
     if args.list_paths:
         return cat.total, (cat.at(i) for i in range(args.offset, cat.total))
+    # Only reorder a complete dynamic search. Limited slices must retain
+    # their original indexed membership, and fixed runs keep first-wins order.
+    if (
+        args.all
+        and not args.offset
+        and not args.order
+        and args.gas_filter
+        and args.gas_weight
+        and not args.original_order
+        and not args.no_graph_cache
+    ):
+        return cat.total, cat.grouped()
     return cat.total, cat.batch(
         args.offset, cat.total if args.all else args.limit or 12, args.order
     )
@@ -61,14 +74,35 @@ def lower(s, base):
 
 def records(db, batch, rows, base, suite, args):
     existing = {s.name: s for s in paths()}
-    for item in batch:
-        s, metrics = item if getattr(args, "gas_filter", False) else (item, {})
-        screened = metrics.pop("_outputs", None)
-        graph = metrics.pop("_graph", None)
-        if graph is not None:
-            src = emit(graph, base)
-        else:
-            src, run = lower(s, base)
+    compiler = (
+        compile_graph if getattr(args, "no_graph_cache", False) else PrefixCompiler()
+    )
+    workers = getattr(args, "workers", 1)
+    filtered = getattr(args, "gas_filter", False)
+    if workers > 1 and not filtered:
+        from workers import generated
+
+        prepared = (
+            (s, {}, src, outputs)
+            for s, src, outputs in generated(
+                batch, workers, rows, base, isinstance(compiler, PrefixCompiler)
+            )
+        )
+    else:
+        prepared = (
+            ((s, m, None, m.pop("_outputs", None)) for s, m in batch)
+            if filtered
+            else ((s, {}, None, None) for s in batch)
+        )
+    for s, metrics, src, screened in prepared:
+        if src is None:
+            graph = metrics.pop("_graph", None)
+            if graph is None and isinstance(s, Extended):
+                graph = compiler(s)
+            if graph is not None:
+                src, run = emit(graph, base), graph.evaluate
+            else:
+                src, run = lower(s, base)
         code = sha256(src.encode()).hexdigest()
         hit = db.execute(
             "select name,vec from sources where hash=?", (code,)

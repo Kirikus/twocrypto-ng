@@ -183,7 +183,7 @@ def test_weighted_pruning(tmp_path, monkeypatch, weight, expected, limit):
     for batch in [specs, list(reversed(specs))]:
         thresholds = []
 
-        def fake_screen(spec, rows, base, c, current):
+        def fake_screen(spec, rows, base, c, current, compiler):
             thresholds.append(current)
             score = costs[spec.name]
             if score > current or score == 101:
