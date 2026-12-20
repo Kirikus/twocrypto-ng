@@ -211,7 +211,25 @@ def main():
         action="store_true",
         help="Emit one representative per nonempty matching output vector, potentially lossy",
     )
+    p.add_argument(
+        "--breakdown", action="store_true", help="Print metadata counts per equation"
+    )
+    catalogue = p.add_mutually_exclusive_group()
+    catalogue.add_argument(
+        "--opt4", action="store_true", help="Original 1,024-path generator"
+    )
+    catalogue.add_argument(
+        "--catalogue-only", action="store_true", help="Only E1–E8 and A1–A13"
+    )
+    p.add_argument("--taylor-max", type=int, default=4, choices=range(5))
+    p.add_argument("--pade-max", type=int, default=3, choices=range(4))
+    p.add_argument("--aux-steps", type=int, default=2, choices=range(3))
+    p.add_argument("--exact-steps", type=int, default=2, choices=range(3))
     args = p.parse_args()
+    if args.breakdown and (args.method or args.opt4):
+        p.error("--breakdown uses the indexed catalogue without --method or --opt4")
+    if args.breakdown and not (args.list_paths or args.limit or args.all):
+        args.count = True
     if args.offset < 0 or any(
         n is not None and n <= 0 for n in (args.limit, args.probes)
     ):
@@ -219,7 +237,11 @@ def main():
     if args.collapse_sampled and not args.emit:
         p.error("--collapse-sampled requires --emit")
     try:
-        total, batch = select(args)
+        import search5
+
+        total, batch = select(args) if args.opt4 else search5.choose(args)
+        if not args.count and not args.list_paths and args.offset >= total:
+            p.error("No paths at this offset")
         if args.list_paths:
             for s in batch:
                 print(s.name)
@@ -240,6 +262,8 @@ def main():
         if out.exists() and any(out.iterdir()):
             raise ValueError("Choose an empty --out directory")
         out.mkdir(parents=True, exist_ok=True)
+        if not args.opt4:
+            return search5.write(args, total, batch, rows, base, b, constants)
         entries = list(
             explore(
                 batch, rows, base, out if args.emit else None, args.collapse_sampled

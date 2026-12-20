@@ -2,7 +2,7 @@
 
 import argparse
 from hashlib import sha256
-import json
+from itertools import islice
 from pathlib import Path
 
 from explore_guesses import replay, digest, read_bounds, validate
@@ -12,16 +12,14 @@ def verify(out, limit):
     import boa
     from boa.contracts.base_evm_contract import BoaError
 
-    doc = json.loads((out / "manifest.json").read_text())
+    from search5 import prior_entries
+
     rows = list(replay(out / "probes.csv"))
     bounds = read_bounds(out / "constants.vy")
     validate(rows, bounds)
-    if (
-        bounds != doc["bounds"]
-        or digest(v for row in rows for v in row) != doc["probe_hash"]
-    ):
-        raise ValueError("Inputs or bounds changed")
-    entries = [e for e in doc["methods"] if e["file"]][:limit]
+    suite = digest(v for row in rows for v in row)
+    methods = prior_entries(out / "manifest.json", suite, bounds)
+    entries = list(islice((e for e in methods if e["file"]), limit))
     if not entries:
         raise ValueError("No sources to verify. Generate with --emit")
     for entry in entries:
